@@ -146,8 +146,8 @@ const RiskDashboard = ({ company: initialCompany, onClose }) => {
                             </div>
 
                             {/* Risk Assessment Summary */}
-                            <div style={{ display: 'flex', gap: '2rem', marginBottom: '1.5rem', padding: '1rem', background: 'rgba(15, 23, 42, 0.5)', borderRadius: '0.75rem', border: '1px solid var(--glass-border)' }}>
-                                <div>
+                            <div style={{ display: 'flex', gap: '1.5rem', marginBottom: '1.5rem', padding: '1rem', background: 'rgba(15, 23, 42, 0.5)', borderRadius: '0.75rem', border: '1px solid var(--glass-border)', flexWrap: 'wrap' }}>
+                                <div style={{ minWidth: '120px' }}>
                                     <div style={{ fontSize: '0.8rem', color: 'var(--secondary-color)', marginBottom: '0.25rem' }}>Risk Level</div>
                                     <div style={{ fontWeight: 'bold', color: (insolvency?.cases?.length > 0 || company.company_status !== 'active') ? 'var(--danger-color)' : (charges.some(c => c.status === 'outstanding') ? 'var(--warning-color)' : 'var(--success-color)') }}>
                                         {(insolvency?.cases?.length > 0 || company.company_status !== 'active') ? 'HIGH RISK' : (charges.some(c => c.status === 'outstanding') ? 'MEDIUM RISK' : 'LOW RISK')}
@@ -165,8 +165,8 @@ const RiskDashboard = ({ company: initialCompany, onClose }) => {
                             </div>
 
                             {/* Tabs */}
-                            <div style={{ display: 'flex', gap: '1rem' }}>
-                                <div className="toggle-group">
+                            <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
+                                <div className="toggle-group" style={{ flexWrap: 'wrap' }}>
                                     <button
                                         onClick={() => setActiveTab('overview')}
                                         className={`toggle-btn ${activeTab === 'overview' ? 'active' : ''}`}

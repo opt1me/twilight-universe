@@ -326,7 +326,7 @@ const FilingHistory = ({ companyNumber, cachedFilings, onFilingsFetched }) => {
 
     return (
         <div className="glass-panel" style={{ padding: '1.5rem', marginTop: '2rem' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', flexWrap: 'wrap', gap: '1rem' }}>
                 <h3 style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', margin: 0 }}>
                     <FileText size={20} /> Filing History
                 </h3>

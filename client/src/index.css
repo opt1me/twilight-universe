@@ -242,7 +242,64 @@ body {
   transform: scale(1);
 }
 
-.tooltip-container:hover .tooltip-text {
-  visibility: visible;
-  opacity: 1;
+/* Mobile Responsiveness */
+@media (max-width: 768px) {
+  .container {
+    padding: 1rem;
+  }
+
+  header h1 {
+    font-size: 2.25rem !important;
+  }
+
+  .input-field {
+    padding-right: 5rem;
+    /* Ensure space for the absolute button */
+    padding-left: 2.5rem;
+    font-size: 0.9rem;
+  }
+
+  .toggle-btn {
+    padding: 0.4rem 0.75rem;
+    font-size: 0.8rem;
+  }
+
+  .btn {
+    padding: 0.4rem 0.75rem;
+    font-size: 0.85rem;
+  }
+
+  .glass-panel {
+    border-radius: 0.75rem;
+  }
+
+  /* Force grid to 1 column if needed on very small screens */
+  div[style*="grid-template-columns"] {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Fix Modal Padding */
+  div[style*="fixed"]>div.glass-panel {
+    max-width: 100% !important;
+    height: 100% !important;
+    border-radius: 0 !important;
+    padding: 1rem !important;
+  }
+}
+
+@media (max-width: 480px) {
+  header h1 {
+    font-size: 1.75rem !important;
+  }
+
+  .toggle-group {
+    flex-direction: column;
+    width: 100%;
+    gap: 0.25rem;
+  }
+
+  .toggle-btn {
+    width: 100%;
+    justify-content: center;
+  }
 }
