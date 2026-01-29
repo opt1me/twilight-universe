@@ -1,5 +1,5 @@
 import React from 'react';
-import { Building2, AlertTriangle, CheckCircle, Clock } from 'lucide-react';
+import { Building2, AlertTriangle, CheckCircle, Clock, ExternalLink } from 'lucide-react';
 
 const CompanyCard = ({ company, onClick }) => {
     // Handle different field names between Search API and Profile API
@@ -61,6 +61,22 @@ const CompanyCard = ({ company, onClick }) => {
                         {status}
                     </span>
                 )}
+                <a
+                    href={`https://find-and-update.company-information.service.gov.uk/company/${number}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => e.stopPropagation()}
+                    style={{
+                        padding: '0.4rem', borderRadius: '8px',
+                        background: 'rgba(255,255,255,0.05)', color: 'var(--secondary-color)',
+                        transition: 'all 0.2s', display: 'flex'
+                    }}
+                    title="View on Companies House"
+                    onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(59, 130, 246, 0.2)'; e.currentTarget.style.color = '#fff'; }}
+                    onMouseLeave={(e) => { e.currentTarget.style.background = 'rgba(255,255,255,0.05)'; e.currentTarget.style.color = 'var(--secondary-color)'; }}
+                >
+                    <ExternalLink size={16} />
+                </a>
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', fontSize: '0.9rem', marginTop: 'auto' }}>

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
-import { User, ShieldAlert, Gavel, FileText, X, Building, Calendar, MapPin, ChevronRight, Copy, Check, Loader2 } from 'lucide-react';
+import { User, ShieldAlert, Gavel, FileText, X, Building, Calendar, MapPin, ChevronRight, Copy, Check, Loader2, ExternalLink } from 'lucide-react';
 import OfficerProfile from './OfficerProfile';
 import FilingHistory from './FilingHistory';
 import ChargesList from './ChargesList';
@@ -143,6 +143,22 @@ const RiskDashboard = ({ company: initialCompany, onClose }) => {
                                     {company.company_status}
                                 </span>
                                 {company.type && <span className="badge badge-neutral">{company.type}</span>}
+                                <a
+                                    href={`https://find-and-update.company-information.service.gov.uk/company/${company.company_number}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="btn"
+                                    style={{
+                                        display: 'flex', alignItems: 'center', gap: '0.4rem',
+                                        fontSize: '0.85rem', color: '#60a5fa',
+                                        background: 'rgba(59, 130, 246, 0.1)',
+                                        border: '1px solid rgba(59, 130, 246, 0.2)',
+                                        textDecoration: 'none',
+                                        padding: '0.3rem 0.6rem'
+                                    }}
+                                >
+                                    <ExternalLink size={14} /> View on Companies House
+                                </a>
                             </div>
 
                             {/* Risk Assessment Summary */}
