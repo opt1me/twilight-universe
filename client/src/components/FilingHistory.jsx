@@ -409,7 +409,7 @@ const FilingHistory = ({ companyNumber, cachedFilings, onFilingsFetched }) => {
                             const isSelected = selectedIds.has(filing.transaction_id);
 
                             return (
-                                <div key={i} style={{
+                                <div key={i} className="filing-item" style={{
                                     display: 'flex', alignItems: 'flex-start', gap: '1rem',
                                     padding: '1.25rem',
                                     background: isSelected ? 'rgba(59, 130, 246, 0.1)' : 'rgba(30, 41, 59, 0.4)',
@@ -430,7 +430,7 @@ const FilingHistory = ({ companyNumber, cachedFilings, onFilingsFetched }) => {
                                     )}
 
                                     {/* Date Column */}
-                                    <div style={{ minWidth: '100px', paddingTop: '0.25rem' }}>
+                                    <div className="filing-date-col" style={{ minWidth: '100px', paddingTop: '0.25rem' }}>
                                         <div style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-color)' }}>
                                             {filing.date}
                                         </div>
@@ -458,7 +458,7 @@ const FilingHistory = ({ companyNumber, cachedFilings, onFilingsFetched }) => {
                                     </div>
 
                                     {/* Action Column */}
-                                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.5rem' }}>
+                                    <div className="filing-action-col" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.5rem' }}>
                                         {hasDoc ? (
                                             <>
                                                 <button

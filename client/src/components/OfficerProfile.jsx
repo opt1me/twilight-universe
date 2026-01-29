@@ -233,7 +233,7 @@ const OfficerProfile = ({ officerId, officerName, companyNumber, onBack, cachedF
                                 </h3>
                                 <div style={{ display: 'grid', gap: '0.75rem' }}>
                                     {documents.map((doc, i) => (
-                                        <div key={i} className="glass-panel" style={{ padding: '1rem', background: 'rgba(59, 130, 246, 0.1)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                        <div key={i} className="glass-panel responsive-flex" style={{ padding: '1rem', background: 'rgba(59, 130, 246, 0.1)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                             <div>
                                                 <div style={{ fontWeight: 600 }}>{safeStr(formatDescription(doc))}</div>
                                                 <div style={{ fontSize: '0.85rem', color: 'var(--secondary-color)' }}>{safeStr(doc.date)}</div>

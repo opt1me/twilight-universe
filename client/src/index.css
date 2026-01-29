@@ -278,12 +278,48 @@ body {
     grid-template-columns: 1fr !important;
   }
 
-  /* Fix Modal Padding */
+  /* Full-screen Modals */
+  div[style*="fixed"] {
+    padding: 0 !important;
+  }
+
   div[style*="fixed"]>div.glass-panel {
+    width: 100% !important;
     max-width: 100% !important;
     height: 100% !important;
+    max-height: 100% !important;
     border-radius: 0 !important;
-    padding: 1rem !important;
+    border: none !important;
+  }
+
+  /* Filing History Mobile Fix */
+  .filing-item {
+    flex-direction: column !important;
+    gap: 0.75rem !important;
+  }
+
+  .filing-date-col {
+    min-width: unset !important;
+    width: 100% !important;
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+  }
+
+  .filing-action-col {
+    width: 100% !important;
+    align-items: flex-start !important;
+  }
+
+  .responsive-flex {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 1rem !important;
+  }
+
+  .responsive-flex>div,
+  .responsive-flex>button {
+    width: 100% !important;
   }
 }
 
