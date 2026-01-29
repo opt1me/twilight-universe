@@ -29,7 +29,45 @@ function App() {
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [bulkProgress, setBulkProgress] = useState(0);
   const [bulkTotal, setBulkTotal] = useState(0);
+  const [isInitialLoad, setIsInitialLoad] = useState(true);
   const searchRef = useRef(null);
+
+  // 1. Check URL on Load
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const companyNum = params.get('company');
+
+    if (companyNum && isAuthenticated && isInitialLoad) {
+      fetchCompanyByNumber(companyNum);
+      setIsInitialLoad(false);
+    }
+  }, [isAuthenticated, isInitialLoad]);
+
+  // 2. Sync URL with State
+  useEffect(() => {
+    if (selectedCompany) {
+      const newUrl = `${window.location.pathname}?company=${selectedCompany.company_number}`;
+      window.history.pushState({ path: newUrl }, '', newUrl);
+    } else if (!isInitialLoad) {
+      const newUrl = `${window.location.pathname}`;
+      window.history.pushState({ path: newUrl }, '', newUrl);
+    }
+  }, [selectedCompany]);
+
+  const fetchCompanyByNumber = async (num) => {
+    setSearching(true);
+    try {
+      const response = await axios.get(`/api/company/${num}`);
+      if (response.data) {
+        setSelectedCompany(response.data);
+        setResults([response.data]);
+      }
+    } catch (error) {
+      console.error("Failed to fetch company from URL:", error);
+    } finally {
+      setSearching(false);
+    }
+  };
 
   // Debounced search for suggestions
   useEffect(() => {
