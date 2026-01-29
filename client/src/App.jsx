@@ -1,13 +1,21 @@
 import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
-import { Search, ShieldCheck, Loader2, FileSpreadsheet, List, X, Plus, Info, Download, Building2, User } from 'lucide-react';
+import { Building2, Search, User, ShieldCheck, List, FileText, Download, Loader2, AlertCircle, Trash2, Lock, X } from 'lucide-react';
 import CompanyCard from './components/CompanyCard';
 import DirectorCard from './components/DirectorCard';
 import RiskDashboard from './components/RiskDashboard';
 import OfficerProfile from './components/OfficerProfile';
 import './index.css';
 
+const APP_PASSWORD = "JustForYou";
+
 function App() {
+  const [isAuthenticated, setIsAuthenticated] = useState(() => {
+    return localStorage.getItem('app_authenticated') === 'true';
+  });
+  const [passwordInput, setPasswordInput] = useState('');
+  const [loginError, setLoginError] = useState(false);
+
   const [mode, setMode] = useState('single'); // 'single' or 'bulk'
   const [searchType, setSearchType] = useState('company'); // 'company' or 'officer'
   const [query, setQuery] = useState('');
@@ -29,7 +37,6 @@ function App() {
     const delayDebounceFn = setTimeout(async () => {
       if (query.length > 2) {
         try {
-          // Use correct endpoint based on search type
           const endpoint = searchType === 'company' ? '/api/search' : '/api/search/officers';
           const response = await axios.get(`${endpoint}?q=${query}`);
           setSuggestions(response.data.items || []);
@@ -57,6 +64,17 @@ function App() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  const handleLogin = (e) => {
+    e.preventDefault();
+    if (passwordInput === APP_PASSWORD) {
+      setIsAuthenticated(true);
+      localStorage.setItem('app_authenticated', 'true');
+      setLoginError(false);
+    } else {
+      setLoginError(true);
+    }
+  };
+
   const handleSearch = async (e) => {
     e.preventDefault();
     if (!query) return;
@@ -81,14 +99,13 @@ function App() {
     if (searchType === 'company') {
       setSelectedCompany(item);
     } else {
-      // For officer, we need to extract ID and show profile
       const id = item.links?.self?.split('/')[2];
       setSelectedOfficer({ ...item, id });
     }
     setResults([item]);
   };
 
-  // Smart Bulk Input Handling (Only for Companies for now)
+  // Bulk Input Logic
   const handleBulkInputChange = (e) => {
     const val = e.target.value;
     setBulkInput(val);
@@ -125,7 +142,6 @@ function App() {
     setBulkProgress(0);
 
     const newResults = [];
-
     for (let i = 0; i < queries.length; i++) {
       const q = queries[i];
       try {
@@ -164,21 +180,18 @@ function App() {
     const headers = [
       "Company Name", "Company Number", "Status", "Incorporation Date",
       "Address Line 1", "Address Line 2", "Locality", "Postal Code", "Country",
-      "SIC Codes",
-      "Active Directors Count", "Active Directors",
-      "Resigned Directors",
-      "Outstanding Charges Count", "Outstanding Charges Details",
+      "SIC Codes", "Active Directors Count", "Active Directors",
+      "Resigned Directors", "Outstanding Charges Count", "Outstanding Charges Details",
       "Insolvency Cases Count"
     ];
 
     const rows = results.map(r => {
       const p = r.fullProfile || r;
       const addr = p.registered_office_address || {};
-
-      const activeDirectors = (r.officers || []).filter(o => !o.resigned_on);
-      const resignedDirectors = (r.officers || []).filter(o => o.resigned_on);
-      const outstandingCharges = (r.charges || []).filter(c => c.status === 'outstanding');
-      const insolvencyCases = r.insolvency?.cases || [];
+      const activeDs = (r.officers || []).filter(o => !o.resigned_on);
+      const resignedDs = (r.officers || []).filter(o => o.resigned_on);
+      const chargesArr = (r.charges || []).filter(c => c.status === 'outstanding');
+      const insolv = r.insolvency?.cases || [];
 
       return [
         `"${(p.company_name || '').replace(/"/g, '""')}"`,
@@ -191,12 +204,12 @@ function App() {
         `"${(addr.postal_code || '').replace(/"/g, '""')}"`,
         `"${(addr.country || '').replace(/"/g, '""')}"`,
         `"${(p.sic_codes || []).join(', ')}"`,
-        activeDirectors.length,
-        `"${activeDirectors.map(d => d.name).slice(0, 5).join('; ')}"`,
-        `"${resignedDirectors.map(d => d.name).slice(0, 5).join('; ')}"`,
-        outstandingCharges.length,
-        `"${outstandingCharges.map(c => `${c.classification?.description || 'Charge'} (${c.created_on})`).join('; ')}"`,
-        insolvencyCases.length
+        activeDs.length,
+        `"${activeDs.map(d => d.name).slice(0, 5).join('; ')}"`,
+        `"${resignedDs.map(d => d.name).slice(0, 5).join('; ')}"`,
+        chargesArr.length,
+        `"${chargesArr.map(c => `${c.classification?.description || 'Charge'} (${c.created_on})`).join('; ')}"`,
+        insolv.length
       ].join(',');
     });
 
@@ -210,6 +223,54 @@ function App() {
     link.click();
     document.body.removeChild(link);
   };
+
+  if (!isAuthenticated) {
+    return (
+      <div style={{
+        height: '100vh', display: 'flex', justifyContent: 'center', alignItems: 'center',
+        background: 'var(--background-color)', padding: '1rem'
+      }}>
+        <div className="glass-panel animate-fade-in" style={{
+          padding: '2.5rem', width: '100%', maxWidth: '400px', textAlign: 'center'
+        }}>
+          <div style={{
+            width: '64px', height: '64px', background: 'rgba(59, 130, 246, 0.1)',
+            borderRadius: '16px', display: 'flex', alignItems: 'center', justifyContent: 'center',
+            color: 'var(--primary-color)', margin: '0 auto 1.5rem'
+          }}>
+            <ShieldCheck size={32} />
+          </div>
+          <h2 style={{ fontSize: '1.75rem', marginBottom: '0.5rem' }}>Twilight Universe</h2>
+          <p style={{ color: 'var(--secondary-color)', marginBottom: '2rem', fontSize: '0.9rem' }}>
+            Please enter the access code to continue.
+          </p>
+
+          <form onSubmit={handleLogin} style={{ display: 'grid', gap: '1rem' }}>
+            <div className="input-group">
+              <Lock size={18} style={{ position: 'absolute', left: '1rem', color: 'var(--secondary-color)' }} />
+              <input
+                type="password"
+                className="input-field"
+                placeholder="Access Password"
+                value={passwordInput}
+                onChange={(e) => setPasswordInput(e.target.value)}
+                style={{ borderColor: loginError ? 'var(--danger-color)' : 'var(--glass-border)' }}
+                autoFocus
+              />
+            </div>
+            {loginError && (
+              <p style={{ color: 'var(--danger-color)', fontSize: '0.85rem', margin: 0 }}>
+                Incorrect password.
+              </p>
+            )}
+            <button type="submit" className="btn btn-primary" style={{ padding: '0.8rem', justifyContent: 'center' }}>
+              Unlock System
+            </button>
+          </form>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="container">
@@ -246,10 +307,8 @@ function App() {
       </header>
 
       <div style={{ maxWidth: '800px', margin: '0 auto 2rem auto', position: 'relative' }} ref={searchRef}>
-
         {mode === 'single' ? (
           <>
-            {/* Search Type Toggles */}
             <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '1.5rem' }}>
               <div className="toggle-group">
                 <button
@@ -272,7 +331,7 @@ function App() {
               <input
                 type="text"
                 className="input-field"
-                placeholder={searchType === 'company' ? "Search by company name or number..." : "Search by director name..."}
+                placeholder={searchType === 'company' ? "Search by company name..." : "Search by director..."}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onFocus={() => query.length > 2 && setShowSuggestions(true)}
@@ -285,16 +344,14 @@ function App() {
                 <div className="glass-panel" style={{
                   position: 'absolute', top: '100%', left: 0, right: 0,
                   marginTop: '0.5rem', maxHeight: '300px', overflowY: 'auto',
-                  zIndex: 50, padding: '0.5rem', borderRadius: '0.75rem',
-                  background: 'rgba(15, 23, 42, 0.95)'
+                  zIndex: 50, padding: '0.5rem', background: 'rgba(15, 23, 42, 0.95)'
                 }}>
                   {suggestions.map((item, i) => (
                     <div
                       key={i}
                       onClick={() => handleSuggestionClick(item)}
                       style={{
-                        padding: '0.75rem 1rem', cursor: 'pointer',
-                        borderRadius: '0.5rem', transition: 'background 0.2s',
+                        padding: '0.75rem 1rem', cursor: 'pointer', borderRadius: '0.5rem',
                         display: 'flex', justifyContent: 'space-between', alignItems: 'center'
                       }}
                       onMouseEnter={(e) => e.currentTarget.style.background = 'rgba(59, 130, 246, 0.1)'}
@@ -306,11 +363,6 @@ function App() {
                           {searchType === 'company' ? `#${item.company_number}` : item.address_snippet}
                         </div>
                       </div>
-                      {searchType === 'company' && (
-                        <div style={{ fontSize: '0.8rem', color: 'var(--secondary-color)' }}>
-                          {item.company_status}
-                        </div>
-                      )}
                     </div>
                   ))}
                 </div>
@@ -319,17 +371,12 @@ function App() {
           </>
         ) : (
           <div className="glass-panel" style={{ padding: '1.5rem' }}>
-            <p style={{ marginBottom: '1rem', color: 'var(--secondary-color)' }}>
-              Add companies to search (type and press Enter, or paste a list).
-            </p>
-
             <div style={{
               display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '1rem',
-              padding: '0.5rem', background: 'rgba(15, 23, 42, 0.6)', borderRadius: '0.75rem',
-              border: '1px solid var(--glass-border)', minHeight: '50px'
+              padding: '0.5rem', background: 'rgba(15, 23, 42, 0.6)', borderRadius: '0.75rem'
             }}>
               {bulkList.map((item, index) => (
-                <span key={index} className="badge badge-neutral" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.5rem 0.75rem' }}>
+                <span key={index} className="badge badge-neutral" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                   {item}
                   <X size={14} style={{ cursor: 'pointer' }} onClick={() => removeBulkItem(index)} />
                 </span>
@@ -339,48 +386,23 @@ function App() {
                 value={bulkInput}
                 onChange={handleBulkInputChange}
                 onKeyDown={handleBulkInputKeyDown}
-                placeholder={bulkList.length === 0 ? "Paste list or type name..." : ""}
-                style={{
-                  background: 'transparent', border: 'none', color: 'white',
-                  flex: 1, minWidth: '150px', outline: 'none', padding: '0.5rem'
-                }}
+                placeholder="Type and press Enter..."
+                style={{ background: 'transparent', border: 'none', color: 'white', flex: 1, outline: 'none', padding: '0.5rem' }}
               />
             </div>
-
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '1rem' }}>
-              <div style={{ color: 'var(--secondary-color)', fontSize: '0.9rem' }}>
-                {searching && `Processing ${bulkProgress} / ${bulkTotal}...`}
-              </div>
-              <div style={{ display: 'flex', gap: '1rem' }}>
-                <button onClick={handleBulkSearch} className="btn btn-primary" disabled={searching || (bulkList.length === 0 && !bulkInput.trim())}>
-                  {searching ? <Loader2 className="animate-spin" size={20} /> : 'Run Bulk Search'}
-                </button>
-              </div>
+            <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+              <button onClick={handleBulkSearch} className="btn btn-primary" disabled={searching || (bulkList.length === 0 && !bulkInput.trim())}>
+                {searching ? <Loader2 className="animate-spin" size={20} /> : 'Run Bulk Search'}
+              </button>
             </div>
           </div>
         )}
       </div>
 
-      {/* Results Actions Bar */}
       {results.length > 0 && searchType === 'company' && (
-        <div style={{ maxWidth: '1200px', margin: '0 auto 2rem auto', display: 'flex', justifyContent: 'center' }}>
-          <button
-            onClick={exportToCSV}
-            className="btn"
-            style={{
-              background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
-              color: 'white',
-              padding: '0.75rem 2rem',
-              fontSize: '1rem',
-              borderRadius: '9999px',
-              boxShadow: '0 4px 6px -1px rgba(16, 185, 129, 0.3), 0 2px 4px -1px rgba(16, 185, 129, 0.1)',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.75rem',
-              border: '1px solid rgba(255,255,255,0.1)'
-            }}
-          >
-            <Download size={20} /> Export Detailed Report (CSV)
+        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '2rem' }}>
+          <button onClick={exportToCSV} className="btn" style={{ background: '#10b981', color: 'white', borderRadius: '999px', padding: '0.75rem 2rem' }}>
+            <Download size={20} /> Export Detailed Report
           </button>
         </div>
       )}
@@ -388,54 +410,36 @@ function App() {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', gap: '1.5rem' }}>
         {results.map((item, i) => (
           searchType === 'company' ? (
-            <CompanyCard
-              key={item.company_number || i}
-              company={item}
-              onClick={setSelectedCompany}
-            />
+            <CompanyCard key={item.company_number || i} company={item} onClick={setSelectedCompany} />
           ) : (
-            <DirectorCard
-              key={i}
-              officer={item}
-              onClick={(officer) => setSelectedOfficer(officer)}
-            />
+            <DirectorCard key={i} officer={item} onClick={setSelectedOfficer} />
           )
         ))}
       </div>
 
       {selectedCompany && (
-        <RiskDashboard
-          company={selectedCompany}
-          onClose={() => setSelectedCompany(null)}
-        />
+        <RiskDashboard company={selectedCompany} onClose={() => setSelectedCompany(null)} />
       )}
 
       {selectedOfficer && (
         <div style={{
           position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
           background: 'rgba(15, 23, 42, 0.8)', backdropFilter: 'blur(8px)',
-          zIndex: 100, display: 'flex', justifyContent: 'center', alignItems: 'center',
-          padding: '2rem'
+          zIndex: 100, display: 'flex', justifyContent: 'center', alignItems: 'center', padding: '0'
         }}>
           <div className="glass-panel animate-fade-in" style={{
-            width: '100%', maxWidth: '900px', height: '90vh',
-            position: 'relative', overflow: 'hidden',
-            background: '#0f172a', border: '1px solid var(--glass-border)',
-            display: 'flex', flexDirection: 'column'
+            width: '100%', maxWidth: '900px', height: '100vh',
+            position: 'relative', overflow: 'hidden', background: '#0f172a', display: 'flex', flexDirection: 'column'
           }}>
             <button
               onClick={() => setSelectedOfficer(null)}
-              style={{
-                position: 'absolute', top: '1.5rem', right: '1.5rem',
-                background: 'transparent', border: 'none', color: 'var(--secondary-color)',
-                cursor: 'pointer', zIndex: 20
-              }}
+              style={{ position: 'absolute', top: '1.5rem', right: '1.5rem', background: 'transparent', border: 'none', color: 'var(--secondary-color)', cursor: 'pointer', zIndex: 20 }}
             >
               <X size={24} />
             </button>
             <OfficerProfile
               officerId={selectedOfficer.id}
-              officerName={selectedOfficer.title}
+              officerName={selectedOfficer.title || selectedOfficer.name}
               onBack={() => setSelectedOfficer(null)}
             />
           </div>
