@@ -6,6 +6,7 @@ import { FileText, Download, Filter, Loader2, Gavel, Check, AlertCircle } from '
 const ChargesList = ({ charges, cachedFilings, companyNumber, onFilingsFetched }) => {
     const [downloading, setDownloading] = useState(false);
     const [filings, setFilings] = useState(cachedFilings || []);
+    const [filter, setFilter] = useState('all');
     const [loadingFilings, setLoadingFilings] = useState(false);
 
     useEffect(() => {
@@ -82,22 +83,50 @@ const ChargesList = ({ charges, cachedFilings, companyNumber, onFilingsFetched }
         }
     };
 
+    const filteredCharges = charges.filter(c => {
+        if (filter === 'all') return true;
+        return c.status === filter;
+    });
+
     return (
         <div style={{ display: 'grid', gap: '1.5rem', animation: 'fadeIn 0.5s ease-out' }}>
-            <h2 style={{ fontSize: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                <Gavel className="text-primary" />
-                Charges
-                <span style={{ fontSize: '1rem', opacity: 0.7, fontWeight: 'normal' }}>({charges.length})</span>
-            </h2>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
+                <h2 style={{ fontSize: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.75rem', margin: 0 }}>
+                    <Gavel className="text-primary" />
+                    Charges
+                    <span style={{ fontSize: '1rem', opacity: 0.7, fontWeight: 'normal' }}>({filteredCharges.length})</span>
+                </h2>
 
-            {charges.length === 0 ? (
+                <div className="toggle-group" style={{ flexWrap: 'wrap' }}>
+                    <button
+                        onClick={() => setFilter('all')}
+                        className={`toggle-btn ${filter === 'all' ? 'active' : ''}`}
+                    >
+                        All
+                    </button>
+                    <button
+                        onClick={() => setFilter('outstanding')}
+                        className={`toggle-btn ${filter === 'outstanding' ? 'active' : ''}`}
+                    >
+                        Outstanding
+                    </button>
+                    <button
+                        onClick={() => setFilter('satisfied')}
+                        className={`toggle-btn ${filter === 'satisfied' ? 'active' : ''}`}
+                    >
+                        Satisfied
+                    </button>
+                </div>
+            </div>
+
+            {filteredCharges.length === 0 ? (
                 <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--secondary-color)', background: 'rgba(30, 41, 59, 0.4)', borderRadius: '0.75rem' }}>
                     <Check size={48} style={{ opacity: 0.2, marginBottom: '1rem' }} />
-                    <p>No charges found for this company.</p>
+                    <p>No charges match the selected filter.</p>
                 </div>
             ) : (
                 <div style={{ display: 'grid', gap: '1rem' }}>
-                    {charges.map((charge, i) => {
+                    {filteredCharges.map((charge, i) => {
                         const linkedDoc = findChargeDocument(charge);
                         const title = (charge.persons_entitled && charge.persons_entitled.length > 0)
                             ? charge.persons_entitled.map(p => p.name).join(', ')
