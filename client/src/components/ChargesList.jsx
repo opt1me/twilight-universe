@@ -85,6 +85,7 @@ const ChargesList = ({ charges, cachedFilings, companyNumber, onFilingsFetched }
 
     const filteredCharges = charges.filter(c => {
         if (filter === 'all') return true;
+        if (filter === 'satisfied') return c.status?.includes('satisfied');
         return c.status === filter;
     });
 
