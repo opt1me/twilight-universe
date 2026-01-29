@@ -15,7 +15,7 @@ const OfficerProfile = ({ officerId, officerName, companyNumber, onBack, cachedF
             setError(null);
             try {
                 // Fetch Appointments
-                const aptRes = await axios.get(`http://localhost:3000/api/officer/${officerId}/appointments`);
+                const aptRes = await axios.get(`/api/officer/${officerId}/appointments`);
                 if (isMounted) {
                     setAppointments(Array.isArray(aptRes.data.items) ? aptRes.data.items : []);
                 }
@@ -78,7 +78,7 @@ const OfficerProfile = ({ officerId, officerName, companyNumber, onBack, cachedF
                         let hasMore = true;
 
                         while (hasMore && isMounted) {
-                            const docRes = await axios.get(`http://localhost:3000/api/company/${companyNumber}/filing-history`, {
+                            const docRes = await axios.get(`/api/company/${companyNumber}/filing-history`, {
                                 params: {
                                     category: 'officers',
                                     start_index: startIndex,
@@ -240,7 +240,7 @@ const OfficerProfile = ({ officerId, officerName, companyNumber, onBack, cachedF
                                             </div>
                                             {doc.links?.document_metadata && (
                                                 <a
-                                                    href={`http://localhost:3000/api/document/${doc.links.document_metadata.split('/').pop()}/content`}
+                                                    href={`/api/document/${doc.links.document_metadata.split('/').pop()}/content`}
                                                     target="_blank"
                                                     rel="noreferrer"
                                                     className="btn"

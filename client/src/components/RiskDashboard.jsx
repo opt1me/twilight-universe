@@ -50,13 +50,13 @@ const RiskDashboard = ({ company: initialCompany, onClose }) => {
         const fetchData = async () => {
             setLoading(true);
             try {
-                const profileRes = await axios.get(`http://localhost:3000/api/company/${initialCompany.company_number}`);
+                const profileRes = await axios.get(`/api/company/${initialCompany.company_number}`);
                 setCompany(profileRes.data);
 
                 const [officersRes, insolvencyRes, chargesRes] = await Promise.all([
-                    axios.get(`http://localhost:3000/api/company/${initialCompany.company_number}/officers`),
-                    axios.get(`http://localhost:3000/api/company/${initialCompany.company_number}/insolvency`),
-                    axios.get(`http://localhost:3000/api/company/${initialCompany.company_number}/charges`)
+                    axios.get(`/api/company/${initialCompany.company_number}/officers`),
+                    axios.get(`/api/company/${initialCompany.company_number}/insolvency`),
+                    axios.get(`/api/company/${initialCompany.company_number}/charges`)
                 ]);
 
                 setOfficers(officersRes.data.items || []);

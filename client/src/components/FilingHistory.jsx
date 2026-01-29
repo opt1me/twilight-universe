@@ -36,7 +36,7 @@ const FilingHistory = ({ companyNumber, cachedFilings, onFilingsFetched }) => {
 
             try {
                 while (hasMore && isMounted) {
-                    const response = await axios.get(`http://localhost:3000/api/company/${companyNumber}/filing-history`, {
+                    const response = await axios.get(`/api/company/${companyNumber}/filing-history`, {
                         params: {
                             // Fetch everything purely for cache initially? 
                             // Actually, let's fetch 'all' (default filter) if we want to cache everything.
@@ -110,7 +110,7 @@ const FilingHistory = ({ companyNumber, cachedFilings, onFilingsFetched }) => {
 
         try {
             const link = document.createElement('a');
-            link.href = `http://localhost:3000/api/document/${docId}/content`;
+            link.href = `/api/document/${docId}/content`;
             link.setAttribute('download', fileName || 'document.pdf');
             link.setAttribute('target', '_blank');
             document.body.appendChild(link);
@@ -192,7 +192,7 @@ const FilingHistory = ({ companyNumber, cachedFilings, onFilingsFetched }) => {
                 const fileName = `${filing.date}_${filing.category || 'document'}_${filing.transaction_id}.pdf`;
 
                 try {
-                    const response = await axios.get(`http://localhost:3000/api/document/${docId}/content`, {
+                    const response = await axios.get(`/api/document/${docId}/content`, {
                         responseType: 'blob'
                     });
                     folder.file(fileName, response.data);
@@ -440,11 +440,11 @@ const FilingHistory = ({ companyNumber, cachedFilings, onFilingsFetched }) => {
                                     </div>
 
                                     {/* Description Column */}
-                                    <div style={{ flex: 1 }}>
-                                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.25rem' }}>
-                                            <span style={{ fontWeight: 600, fontSize: '1.1rem', color: 'white' }}>{info.title}</span>
+                                    <div style={{ flex: 1, minWidth: 0 }}>
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.25rem', flexWrap: 'wrap' }}>
+                                            <span style={{ fontWeight: 600, fontSize: '1.1rem', color: 'white', wordBreak: 'break-word', lineHeight: '1.4' }}>{info.title}</span>
                                             {info.tags.map((tag, t) => (
-                                                <span key={t} className="badge badge-neutral" style={{ fontSize: '0.75rem', padding: '0.1rem 0.5rem' }}>
+                                                <span key={t} className="badge badge-neutral" style={{ fontSize: '0.75rem', padding: '0.1rem 0.5rem', whiteSpace: 'nowrap' }}>
                                                     {tag.label}
                                                 </span>
                                             ))}

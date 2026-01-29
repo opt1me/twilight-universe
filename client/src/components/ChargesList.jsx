@@ -35,7 +35,7 @@ const ChargesList = ({ charges, cachedFilings, companyNumber, onFilingsFetched }
             let isMounted = true; // basic check
 
             while (hasMore) {
-                const response = await axios.get(`http://localhost:3000/api/company/${companyNumber}/filing-history`, {
+                const response = await axios.get(`/api/company/${companyNumber}/filing-history`, {
                     params: { start_index: startIndex, items_per_page: itemsPerPage }
                 });
                 const items = response.data.items || [];
@@ -90,7 +90,7 @@ const ChargesList = ({ charges, cachedFilings, companyNumber, onFilingsFetched }
             const docId = parts[parts.length - 1];
 
             // Use correct proxy endpoint
-            const proxyUrl = `http://localhost:3000/api/document/${docId}/content`;
+            const proxyUrl = `/api/document/${docId}/content`;
 
             const response = await axios.get(proxyUrl, { responseType: 'blob' });
             saveAs(response.data, `${fileName}.pdf`);

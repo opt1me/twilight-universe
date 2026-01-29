@@ -31,7 +31,7 @@ function App() {
         try {
           // Use correct endpoint based on search type
           const endpoint = searchType === 'company' ? '/api/search' : '/api/search/officers';
-          const response = await axios.get(`http://localhost:3000${endpoint}?q=${query}`);
+          const response = await axios.get(`${endpoint}?q=${query}`);
           setSuggestions(response.data.items || []);
           setShowSuggestions(true);
         } catch (error) {
@@ -65,7 +65,7 @@ function App() {
     setShowSuggestions(false);
     try {
       const endpoint = searchType === 'company' ? '/api/search' : '/api/search/officers';
-      const response = await axios.get(`http://localhost:3000${endpoint}?q=${query}`);
+      const response = await axios.get(`${endpoint}?q=${query}`);
       setResults(response.data.items || []);
     } catch (error) {
       console.error("Search failed:", error);
@@ -129,15 +129,15 @@ function App() {
     for (let i = 0; i < queries.length; i++) {
       const q = queries[i];
       try {
-        const searchRes = await axios.get(`http://localhost:3000/api/search?q=${q}`);
+        const searchRes = await axios.get(`/api/search?q=${q}`);
         const bestMatch = searchRes.data.items?.[0];
 
         if (bestMatch) {
           const [profileRes, officersRes, insolvencyRes, chargesRes] = await Promise.all([
-            axios.get(`http://localhost:3000/api/company/${bestMatch.company_number}`),
-            axios.get(`http://localhost:3000/api/company/${bestMatch.company_number}/officers`),
-            axios.get(`http://localhost:3000/api/company/${bestMatch.company_number}/insolvency`),
-            axios.get(`http://localhost:3000/api/company/${bestMatch.company_number}/charges`)
+            axios.get(`/api/company/${bestMatch.company_number}`),
+            axios.get(`/api/company/${bestMatch.company_number}/officers`),
+            axios.get(`/api/company/${bestMatch.company_number}/insolvency`),
+            axios.get(`/api/company/${bestMatch.company_number}/charges`)
           ]);
 
           newResults.push({
@@ -221,10 +221,10 @@ function App() {
           color: '#60a5fa', border: '1px solid rgba(59, 130, 246, 0.2)'
         }}>
           <ShieldCheck size={20} />
-          <span style={{ fontWeight: 600, fontSize: '0.9rem' }}>Credit Risk Intelligence</span>
+          <span style={{ fontWeight: 600, fontSize: '0.9rem' }}>Companies House Intelligence</span>
         </div>
         <h1 style={{ fontSize: '3.5rem', background: 'linear-gradient(to right, #fff, #94a3b8)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', marginBottom: '1rem' }}>
-          Verify Business Trust
+          Twilight Universe
         </h1>
 
         <div style={{ display: 'flex', justifyContent: 'center', gap: '1rem', marginTop: '2rem' }}>
