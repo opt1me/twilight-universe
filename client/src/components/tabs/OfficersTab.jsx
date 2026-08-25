@@ -97,6 +97,10 @@ const OfficerCard = ({ officer }) => {
         border: '1px solid var(--border)',
         borderRadius: 8,
         padding: '15px 16px',
+        // Grid items default to min-width:auto, so this card would refuse to
+        // shrink below the widest nowrap name and push the page sideways at
+        // 390px. Long names ellipsis instead.
+        minWidth: 0,
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 11 }}>

@@ -76,22 +76,41 @@ Each phase ends with `npm run format`, client lint, `npm test`, `npm run build`,
 **Stopping rule: if a phase fails verification twice, stop at the last green commit and write the
 outcome into the status table below. Do not push through a failure.**
 
-| #   | Phase                                                                                      | Status      |
-| --- | ------------------------------------------------------------------------------------------ | ----------- |
-| P0  | Branch, deps, fonts, token block, delete glass + `!important` layer                        | not started |
-| P1  | Server: PSC 404-as-success, search pagination passthrough                                  | not started |
-| P2  | Pure modules + unit tests (`riskScore`, `officerId`, `screeningResolve`, lateness helpers) | not started |
-| P3  | Router + `AppShell` + login gate; Back and deep-load verified                              | not started |
-| P4  | `CompanyPage` header + `RiskBand` + tab rail + filings-cache provider                      | not started |
-| P5  | Overview → Filings → Charges → Officers tabs                                               | not started |
-| P6  | Officer profile                                                                            | not started |
-| P7  | Search page + `ResultRow`; retire `CompanyCard` / `DirectorCard`                           | not started |
-| P8  | Ownership tab (PSC)                                                                        | not started |
-| P9  | Screening: build list, then results                                                        | not started |
-| P10 | Network tab                                                                                | not started |
-| P11 | Responsive pass at 390px + full `/verify`                                                  | not started |
+| #   | Phase                                                                                      | Status                            |
+| --- | ------------------------------------------------------------------------------------------ | --------------------------------- |
+| P0  | Branch, deps, fonts, token block, delete glass + `!important` layer                        | **done** `dc691d5`                |
+| P1  | Server: PSC 404-as-success, search pagination passthrough                                  | **done** `7cfd67b`                |
+| P2  | Pure modules + unit tests (`riskScore`, `officerId`, `screeningResolve`, lateness helpers) | **done** `31d7611`                |
+| P3  | Router + `AppShell` + login gate; Back and deep-load verified                              | **done** `0d6d589`                |
+| P4  | `CompanyPage` header + `RiskBand` + tab rail + filings-cache provider                      | **done** `aacde49`                |
+| P5  | Overview → Filings → Charges → Officers tabs                                               | **done** `ee49493`, `4290e53`     |
+| P6  | Officer profile                                                                            | **done** `c184ddb`                |
+| P7  | Search page + `ResultRow`; retire `CompanyCard` / `DirectorCard`                           | **done** `58a0c21`                |
+| P8  | Ownership tab (PSC)                                                                        | **done** `249496a`                |
+| P9  | Screening: build list, then results                                                        | **NOT BUILT** — placeholder page  |
+| P10 | Network tab                                                                                | **NOT BUILT** — placeholder panel |
+| P11 | Responsive pass at 390px + full `/verify`                                                  | **done** for everything built     |
 
-P0–P5 is a realistic night. P6 onward is upside.
+### Where this stopped
+
+Everything through P8 is built, verified against the live API and responsive at 390px.
+**Screening (P9) and Network (P10) were not built** — that is the depth-over-breadth call working
+as intended, not a failure. Both still render an honest "not built yet" placeholder rather than a
+half-styled screen:
+
+- `/screening/new` and `/screening/:runId` → `pages/ScreeningNewPage.jsx` /
+  `pages/ScreeningResultsPage.jsx`, both stubs. **The hard part is already done and tested**:
+  `lib/screeningResolve.js` has the full resolution flow (splitting, name normalisation, the five
+  matching rules, duplicate detection) under 38 tests. What is missing is the UI and the run loop.
+- The Network tab renders "not built yet" inside the company page. Nothing else depends on it.
+
+Two smaller things left deliberately:
+
+- The company header's **Export button currently just navigates to the Filings tab**. The old
+  `exportToCSV` column set in the pre-rewrite `App.jsx` is good and should be ported onto it — see
+  git history for `App.jsx` before `0d6d589`.
+- `formatFiling` still renders raw ISO dates inside filing subtitles ("made up to 2018-10-31").
+  Cosmetic, and its 27 pinned tests encode that format, so changing it is a deliberate edit.
 
 ### P0 — Foundation
 

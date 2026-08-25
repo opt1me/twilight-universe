@@ -742,7 +742,7 @@ Standard lucide attributes throughout: `fill="none"`, `stroke="currentColor"`, `
 
 **Fonts:** Space Grotesk and JetBrains Mono from Google Fonts. `Inter` comes out of the font stack — it is currently first in `body`'s `font-family` but never actually loaded, so the app has been rendering in the system fallback.
 
-**No images.** No illustrations, no logos beyond the `C` wordmark mark.
+**No images.** No illustrations, no logos beyond the `C` wordmark mark.I'
 
 ---
 

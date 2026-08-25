@@ -251,56 +251,61 @@ const AppShell = () => {
             {isMobile && <Wordmark size={26} />}
             {!onSearchScreen && <Breadcrumb segments={breadcrumb} />}
 
-            <div
-              onClick={() => navigate('/')}
-              style={{
-                marginLeft: 'auto',
-                flex: '0 1 400px',
-                minWidth: 0,
-                display: 'flex',
-                alignItems: 'center',
-                gap: 8,
-                height: 32,
-                padding: '0 10px',
-                background: 'var(--panel-head)',
-                border: '1px solid var(--border-strong)',
-                borderRadius: 6,
-                cursor: 'pointer',
-              }}
-            >
-              <Search size={14} color="var(--dim)" style={{ flexShrink: 0 }} />
-              <input
-                ref={searchRef}
-                readOnly
-                placeholder="Search"
+            {/* Hidden on mobile: at 390px this collides with the breadcrumb and
+                squeezes it to nothing, and it duplicates the bottom tab bar's
+                Search item, which is one tap away. */}
+            {!isMobile && (
+              <div
+                onClick={() => navigate('/')}
                 style={{
-                  flex: 1,
+                  marginLeft: 'auto',
+                  flex: '0 1 400px',
                   minWidth: 0,
-                  background: 'transparent',
-                  border: 'none',
-                  outline: 'none',
-                  color: 'var(--text)',
-                  fontFamily: 'var(--font-sans)',
-                  fontSize: 13,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 8,
+                  height: 32,
+                  padding: '0 10px',
+                  background: 'var(--panel-head)',
+                  border: '1px solid var(--border-strong)',
+                  borderRadius: 6,
                   cursor: 'pointer',
                 }}
-              />
-              {!isMobile && (
-                <span
+              >
+                <Search size={14} color="var(--dim)" style={{ flexShrink: 0 }} />
+                <input
+                  ref={searchRef}
+                  readOnly
+                  placeholder="Search"
                   style={{
-                    fontFamily: 'var(--font-mono)',
-                    fontSize: 10,
-                    color: 'var(--faint)',
-                    border: '1px solid var(--border-chip)',
-                    borderRadius: 4,
-                    padding: '1px 5px',
-                    flexShrink: 0,
+                    flex: 1,
+                    minWidth: 0,
+                    background: 'transparent',
+                    border: 'none',
+                    outline: 'none',
+                    color: 'var(--text)',
+                    fontFamily: 'var(--font-sans)',
+                    fontSize: 13,
+                    cursor: 'pointer',
                   }}
-                >
-                  ⌘K
-                </span>
-              )}
-            </div>
+                />
+                {!isMobile && (
+                  <span
+                    style={{
+                      fontFamily: 'var(--font-mono)',
+                      fontSize: 10,
+                      color: 'var(--faint)',
+                      border: '1px solid var(--border-chip)',
+                      borderRadius: 4,
+                      padding: '1px 5px',
+                      flexShrink: 0,
+                    }}
+                  >
+                    ⌘K
+                  </span>
+                )}
+              </div>
+            )}
           </header>
 
           <main style={{ flex: 1, minWidth: 0 }}>
