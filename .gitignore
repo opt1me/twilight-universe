@@ -25,3 +25,6 @@ Thumbs.db
 
 # Claude Code (personal, not shared)
 CLAUDE.local.md
+
+# Playwright MCP scratch output
+.playwright-mcp/

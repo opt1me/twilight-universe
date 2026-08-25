@@ -23,7 +23,14 @@ export default defineConfig([
       },
     },
     rules: {
-      'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
+      'no-unused-vars': [
+        'error',
+        // Capitalised identifiers are components. There is no eslint-plugin-react
+        // here, so base no-unused-vars cannot see JSX usage -- without this a
+        // component used only in JSX reads as unused. argsIgnorePattern covers
+        // the same case for a destructured component prop.
+        { varsIgnorePattern: '^[A-Z_]', argsIgnorePattern: '^[A-Z_]' },
+      ],
     },
   },
   {
