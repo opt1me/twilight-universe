@@ -15,7 +15,7 @@ Render offers a free tier for Web Services which is perfect for demos.
 3.  **New Web Service**: Click "New +" and select "Web Service".
 4.  **Connect Repo**: Select your repository from the list.
 5.  **Configure**:
-    - **Name**: `twilight-universe` (or whatever you like)
+    - **Name**: `compendium` (or whatever you like)
     - **Region**: Closest to you (e.g., London, Frankfurt)
     - **Branch**: `main`
     - **Root Directory**: `.` (leave empty)
@@ -28,7 +28,7 @@ Render offers a free tier for Web Services which is perfect for demos.
     - Value: `YOUR_ACTUAL_API_KEY`
 7.  **Click "Create Web Service"**.
 
-Render will now build your app and deploy it. It usually takes 2-3 minutes. Once done, you'll get a URL (e.g., `https://twilight-universe.onrender.com`) that you can share with friends.
+Render will now build your app and deploy it. It usually takes 2-3 minutes. Once done, you'll get a URL (e.g., `https://compendium.onrender.com`) that you can share with friends.
 
 > **Note on Free Tier**: Render's free services "spin down" after inactivity. The first request after a while might take 30-50 seconds to load.
 

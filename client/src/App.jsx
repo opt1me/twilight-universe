@@ -338,7 +338,7 @@ function App() {
           >
             <ShieldCheck size={32} />
           </div>
-          <h2 style={{ fontSize: '1.75rem', marginBottom: '0.5rem' }}>Twilight Universe</h2>
+          <h2 style={{ fontSize: '1.75rem', marginBottom: '0.5rem' }}>Compendium</h2>
           <p style={{ color: 'var(--secondary-color)', marginBottom: '2rem', fontSize: '0.9rem' }}>
             Please enter the access code to continue.
           </p>
@@ -405,7 +405,7 @@ function App() {
             marginBottom: '1rem',
           }}
         >
-          Twilight Universe
+          Compendium
         </h1>
 
         <div style={{ display: 'flex', justifyContent: 'center', gap: '1rem', marginTop: '2rem' }}>

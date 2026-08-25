@@ -1,8 +1,8 @@
-# 🌌 Twilight Universe
+# 🌌 Compendium
 
 A modern, high-performance interface for the **Companies House API**.
 
-Twilight Universe goes beyond simple data lookup. It aggregates complex corporate data into a unified **Risk Dashboard**, providing instant insights into company health, officer networks, and filing history.
+Compendium goes beyond simple data lookup. It aggregates complex corporate data into a unified **Risk Dashboard**, providing instant insights into company health, officer networks, and filing history.
 
 ## ✨ Features
 
@@ -35,8 +35,8 @@ Twilight Universe goes beyond simple data lookup. It aggregates complex corporat
 1.  **Clone the repository**
 
     ```bash
-    git clone https://github.com/yourusername/twilight-universe.git
-    cd twilight-universe
+    git clone https://github.com/yourusername/compendium.git
+    cd compendium
     ```
 
 2.  **Install Dependencies** (Root, Client, Server)
