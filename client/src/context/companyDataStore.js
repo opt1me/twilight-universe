@@ -12,8 +12,9 @@ export const emptyEntry = () => ({
   insolvency: null,
   charges: [],
   filings: null,
+  mortgageFilings: null,
   psc: null,
-  loading: { core: true, filings: false, psc: false },
+  loading: { core: true, filings: false, mortgageFilings: false, psc: false },
   errors: {},
 });
 
@@ -21,7 +22,7 @@ export const useCompanyData = (number) => {
   const ctx = useContext(CompanyDataContext);
   if (!ctx) throw new Error('useCompanyData must be used inside a CompanyDataProvider');
 
-  const { entries, loadCore, ensureFilings, ensurePsc } = ctx;
+  const { entries, loadCore, ensureFilings, ensureMortgageFilings, ensurePsc } = ctx;
   const entry = entries[number] || emptyEntry();
   const loaded = Boolean(entries[number]);
 
@@ -33,6 +34,10 @@ export const useCompanyData = (number) => {
   return {
     ...entry,
     ensureFilings: useCallback(() => ensureFilings(number), [ensureFilings, number]),
+    ensureMortgageFilings: useCallback(
+      () => ensureMortgageFilings(number),
+      [ensureMortgageFilings, number]
+    ),
     ensurePsc: useCallback(() => ensurePsc(number), [ensurePsc, number]),
   };
 };

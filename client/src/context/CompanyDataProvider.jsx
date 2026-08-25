@@ -118,6 +118,37 @@ export const CompanyDataProvider = ({ children, fetcher = defaultFetcher }) => {
     [fetcher, once, patch]
   );
 
+  /* Charge documents only -- 20 filings instead of 8,367 for a large company.
+   * The Charges tab must not have to wait for the full history. */
+  const ensureMortgageFilings = useCallback(
+    (number) =>
+      once(`${number}:mortgageFilings`, async () => {
+        const current = entriesRef.current[number];
+        if (current?.mortgageFilings) return current.mortgageFilings;
+
+        patch(number, (c) => ({ ...c, loading: { ...c.loading, mortgageFilings: true } }));
+        try {
+          const data = await fetcher.mortgageFilings(number);
+          const items = data?.items ?? [];
+          patch(number, (c) => ({
+            ...c,
+            mortgageFilings: items,
+            loading: { ...c.loading, mortgageFilings: false },
+          }));
+          return items;
+        } catch (error) {
+          patch(number, (c) => ({
+            ...c,
+            mortgageFilings: [],
+            loading: { ...c.loading, mortgageFilings: false },
+            errors: { ...c.errors, mortgageFilings: error },
+          }));
+          return [];
+        }
+      }),
+    [fetcher, once, patch]
+  );
+
   const ensurePsc = useCallback(
     (number) =>
       once(`${number}:psc`, async () => {
@@ -142,8 +173,8 @@ export const CompanyDataProvider = ({ children, fetcher = defaultFetcher }) => {
   );
 
   const value = useMemo(
-    () => ({ entries, loadCore, ensureFilings, ensurePsc }),
-    [entries, loadCore, ensureFilings, ensurePsc]
+    () => ({ entries, loadCore, ensureFilings, ensureMortgageFilings, ensurePsc }),
+    [entries, loadCore, ensureFilings, ensureMortgageFilings, ensurePsc]
   );
 
   return <CompanyDataContext.Provider value={value}>{children}</CompanyDataContext.Provider>;

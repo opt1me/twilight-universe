@@ -10,6 +10,9 @@ import RiskBand from '../components/RiskBand';
 import { StatusChip, MetaRow } from '../components/ui';
 import { buttonStyle, monoStyle } from '../components/uiTokens';
 import OverviewTab from '../components/tabs/OverviewTab';
+import ChargesTab from '../components/tabs/ChargesTab';
+import OfficersTab from '../components/tabs/OfficersTab';
+import ErrorBoundary from '../components/ErrorBoundary';
 
 /* The company spine: shared header, risk band and tab rail. The header does not
  * remount between tabs -- the route is /company/:number/:tab on one component,
@@ -234,11 +237,16 @@ const CompanyPage = () => {
       <TabRail number={number} active={tab} counts={counts} />
 
       <div style={{ paddingTop: 18 }}>
-        {tab === 'overview' ? (
-          <OverviewTab data={data} number={number} isMobile={isMobile} />
-        ) : (
-          <div style={{ fontSize: 13, color: 'var(--muted)' }}>The {tab} tab is not built yet.</div>
-        )}
+        <ErrorBoundary key={tab}>
+          {tab === 'overview' && <OverviewTab data={data} number={number} isMobile={isMobile} />}
+          {tab === 'charges' && <ChargesTab data={data} isMobile={isMobile} />}
+          {tab === 'officers' && <OfficersTab data={data} number={number} isMobile={isMobile} />}
+          {['filings', 'ownership', 'network'].includes(tab) && (
+            <div style={{ fontSize: 13, color: 'var(--muted)' }}>
+              The {tab} tab is not built yet.
+            </div>
+          )}
+        </ErrorBoundary>
       </div>
     </div>
   );
