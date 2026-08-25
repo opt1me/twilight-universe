@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+  body { margin: 0; background-color: #0f172a; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  a { color: #60a5fa; }
+  a:hover { color: #93c5fd; }
+</style>
+</helmet>
+
+<div style="position: relative; min-height: 100vh; background-color: #0f172a; background-image: radial-gradient(circle at 10% 20%, rgba(59, 130, 246, 0.15) 0%, transparent 20%), radial-gradient(circle at 90% 80%, rgba(139, 92, 246, 0.15) 0%, transparent 20%); background-attachment: fixed; color: #f8fafc; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif; -webkit-font-smoothing: antialiased;">
+
+  <div style="position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 300; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; padding: 6px; background: rgba(2, 6, 23, 0.94); border: 1px solid rgba(255,255,255,0.14); border-radius: 14px; backdrop-filter: blur(10px); max-width: calc(100vw - 24px); box-shadow: 0 10px 30px rgba(0,0,0,0.55);">
+    <sc-for list="{{ screens }}" as="s" hint-placeholder-count="9">
+      <button onClick="{{ s.go }}" style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 500; line-height: 1; letter-spacing: 0.04em; text-transform: uppercase; padding: 7px 10px; border-radius: 8px; border: none; cursor: pointer; background: {{ s.bg }}; color: {{ s.fg }};">{{ s.label }}</button>
+    </sc-for>
+  </div>
+
+  <sc-if value="{{ isLogin }}">
+    <div style="height: 100vh; display: flex; justify-content: center; align-items: center; background: #0f172a; padding: 1rem; box-sizing: border-box;">
+      <div style="background: rgba(30,41,59,0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.1); border-radius: 1rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06); animation: fadeIn 0.3s ease-out; padding: 2.5rem; width: 100%; max-width: 400px; text-align: center; box-sizing: border-box;">
+        <div style="width: 64px; height: 64px; background: rgba(59,130,246,0.1); border-radius: 16px; display: flex; align-items: center; justify-content: center; color: #3b82f6; margin: 0 auto 1.5rem;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 32px; height: 32px; flex-shrink: 0"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
+        </div>
+        <h2 style="font-size: 1.75rem; font-weight: bold; margin: 0 0 0.5rem;">Twilight Universe</h2>
+        <p style="color: #94a3b8; margin: 0 0 2rem; font-size: 0.9rem;">Please enter the access code to continue.</p>
+        <div style="display: grid; gap: 1rem;">
+          <div style="position: relative; display: flex; align-items: center;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; left: 1rem; width: 18px; height: 18px; flex-shrink: 0"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <input type="password" value="JustForYou" style="width: 100%; padding: 1rem 1rem 1rem 3rem; background: rgba(15,23,42,0.6); border: 1px solid rgba(255,255,255,0.1); border-radius: 0.75rem; color: white; font-size: 1rem; box-sizing: border-box; font-family: inherit;" />
+          </div>
+          <button type="button" style="display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.8rem; border-radius: 0.5rem; font-weight: 500; cursor: pointer; border: none; background: #3b82f6; color: white; font-size: 1rem; font-family: inherit;">Unlock System</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isApp }}" hint-placeholder-val="{{ true }}">
+  <div style="max-width: 1200px; margin: 0 auto; padding: 2rem;">
+    <header style="text-align: center; margin-bottom: 3rem; padding-top: 2rem;">
+      <div style="display: inline-flex; align-items: center; gap: 0.75rem; margin-bottom: 1.5rem; padding: 0.5rem 1rem; background: rgba(59,130,246,0.1); border-radius: 999px; color: #60a5fa; border: 1px solid rgba(59,130,246,0.2);">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 20px; height: 20px; flex-shrink: 0"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
+        <span style="font-weight: 600; font-size: 0.9rem;">Companies House Intelligence</span>
+      </div>
+      <h1 style="font-size: 3.5rem; font-weight: bold; background: linear-gradient(to right, #fff, #94a3b8); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; margin: 0 0 1rem;">Twilight Universe</h1>
+      <div style="display: flex; justify-content: center; gap: 1rem; margin-top: 2rem;">
+        <div style="display: inline-flex; background: rgba(15,23,42,0.6); padding: 4px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1);">
+          <button onClick="{{ goSearch }}" style="padding: 0.5rem 1.25rem; border-radius: 8px; font-size: 0.9rem; font-weight: 500; border: none; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; font-family: inherit; color: {{ singleFg }}; background: {{ singleBg }};">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 18px; height: 18px; flex-shrink: 0"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg> Single Search
+          </button>
+          <button onClick="{{ goBulk }}" style="padding: 0.5rem 1.25rem; border-radius: 8px; font-size: 0.9rem; font-weight: 500; border: none; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; font-family: inherit; color: {{ bulkFg }}; background: {{ bulkBg }};">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 18px; height: 18px; flex-shrink: 0"><path d="M3 5h.01"/><path d="M3 12h.01"/><path d="M3 19h.01"/><path d="M8 5h13"/><path d="M8 12h13"/><path d="M8 19h13"/></svg> Bulk Search
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div style="max-width: 800px; margin: 0 auto 2rem auto; position: relative;">
+      <sc-if value="{{ isBulk }}">
+        <div style="background: rgba(30,41,59,0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.1); border-radius: 1rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); padding: 1.5rem;">
+          <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; padding: 0.5rem; background: rgba(15,23,42,0.6); border-radius: 0.75rem;">
+            <sc-for list="{{ bulkList }}" as="b" hint-placeholder-count="3">
+              <span style="padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; background: rgba(148,163,184,0.2); color: #cbd5e1; display: flex; align-items: center; gap: 0.5rem;">
+                {{ b }}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="cursor: pointer; width: 14px; height: 14px; flex-shrink: 0"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+              </span>
+            </sc-for>
+            <input type="text" placeholder="Type and press Enter..." style="background: transparent; border: none; color: white; flex: 1; outline: none; padding: 0.5rem; font-family: inherit; font-size: 1rem; min-width: 160px;" />
+          </div>
+          <div style="display: flex; justify-content: flex-end;">
+            <button style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; border-radius: 0.5rem; font-weight: 500; cursor: pointer; border: none; background: #3b82f6; color: white; font-family: inherit; font-size: 1rem;">Run Bulk Search</button>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isSingle }}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; justify-content: center; margin-bottom: 1.5rem;">
+          <div style="display: inline-flex; background: rgba(15,23,42,0.6); padding: 4px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1);">
+            <button onClick="{{ goSearch }}" style="padding: 0.5rem 1.25rem; border-radius: 8px; font-size: 0.9rem; font-weight: 500; border: none; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; font-family: inherit; color: {{ coFg }}; background: {{ coBg }};">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 18px; height: 18px; flex-shrink: 0"><path d="M10 12h4"/><path d="M10 8h4"/><path d="M14 21v-3a2 2 0 0 0-4 0v3"/><path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2"/><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/></svg> Companies
+            </button>
+            <button onClick="{{ goDirectors }}" style="padding: 0.5rem 1.25rem; border-radius: 8px; font-size: 0.9rem; font-weight: 500; border: none; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; font-family: inherit; color: {{ dirFg }}; background: {{ dirBg }};">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 18px; height: 18px; flex-shrink: 0"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> Directors
+            </button>
+          </div>
+        </div>
+
+        <div style="position: relative; display: flex; align-items: center;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; left: 1rem; width: 24px; height: 24px; flex-shrink: 0"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <input type="text" value="{{ queryText }}" style="width: 100%; padding: 1rem 1rem 1rem 3rem; background: rgba(15,23,42,0.6); border: 1px solid rgba(255,255,255,0.1); border-radius: 0.75rem; color: white; font-size: 1rem; box-sizing: border-box; font-family: inherit;" />
+          <button type="button" style="position: absolute; right: 0.5rem; padding: 0.5rem 1.5rem; display: inline-flex; align-items: center; gap: 0.5rem; border-radius: 0.5rem; font-weight: 500; cursor: pointer; border: none; background: #3b82f6; color: white; font-family: inherit; font-size: 1rem;">Search</button>
+
+          <sc-if value="{{ showSuggestions }}">
+            <div style="position: absolute; top: 100%; left: 0; right: 0; margin-top: 0.5rem; max-height: 300px; overflow-y: auto; z-index: 50; padding: 0.5rem; background: rgba(15,23,42,0.95); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.1); border-radius: 1rem; box-sizing: border-box;">
+              <sc-for list="{{ suggestions }}" as="s" hint-placeholder-count="3">
+                <div style="padding: 0.75rem 1rem; cursor: pointer; border-radius: 0.5rem; display: flex; justify-content: space-between; align-items: center; background: {{ s.bg }};">
+                  <div>
+                    <div style="font-weight: 500;">{{ s.name }}</div>
+                    <div style="font-size: 0.8rem; color: #94a3b8;">{{ s.sub }}</div>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+        </div>
+      </sc-if>
+    </div>
+
+    <sc-if value="{{ showExport }}">
+      <div style="display: flex; justify-content: center; margin-bottom: 2rem;">
+        <button style="display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 500; cursor: pointer; border: none; background: #10b981; color: white; border-radius: 999px; padding: 0.75rem 2rem; font-family: inherit; font-size: 1rem;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 20px; height: 20px; flex-shrink: 0"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg> Export Detailed Report
+        </button>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ showCompanyResults }}" hint-placeholder-val="{{ true }}">
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 1.5rem;">
+        <sc-for list="{{ companies }}" as="c" hint-placeholder-count="3">
+          <div onClick="{{ c.open }}" style="background: rgba(30,41,59,0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.1); border-radius: 1rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06); animation: fadeIn 0.3s ease-out; padding: 1.5rem; cursor: pointer; display: flex; flex-direction: column;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+              <div style="display: flex; gap: 1rem; align-items: flex-start; flex: 1;">
+                <div style="width: 48px; height: 48px; border-radius: 12px; background: rgba(59,130,246,0.1); display: flex; align-items: center; justify-content: center; color: #3b82f6; flex-shrink: 0;">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 24px; height: 24px; flex-shrink: 0"><path d="M10 12h4"/><path d="M10 8h4"/><path d="M14 21v-3a2 2 0 0 0-4 0v3"/><path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2"/><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/></svg>
+                </div>
+                <div style="min-width: 0; flex: 1;">
+                  <h3 style="font-size: 1.1rem; margin: 0 0 0.25rem; word-break: break-word; line-height: 1.4; font-weight: bold;">{{ c.name }}</h3>
+                  <p style="color: #94a3b8; font-size: 0.9rem; margin: 0;">#{{ c.number }}</p>
+                </div>
+              </div>
+              <span style="padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; display: flex; align-items: center; gap: 0.25rem; white-space: nowrap; margin-left: 0.5rem; background: {{ c.badgeBg }}; color: {{ c.badgeFg }};">
+                <sc-if value="{{ c.ok }}" hint-placeholder-val="{{ true }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 14px; height: 14px; flex-shrink: 0;"><path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m9 11 3 3L22 4"/></svg></sc-if><sc-if value="{{ c.bad }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 14px; height: 14px; flex-shrink: 0;"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></sc-if>
+                {{ c.status }}
+              </span>
+              <span style="padding: 0.4rem; border-radius: 8px; background: rgba(255,255,255,0.05); color: #94a3b8; display: flex; margin-left: 0.5rem;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 16px; height: 16px; flex-shrink: 0"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+              </span>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; font-size: 0.9rem; margin-top: auto;">
+              <div>
+                <p style="color: #94a3b8; margin: 0 0 0.25rem;">Incorporated</p>
+                <p style="margin: 0;">{{ c.created }}</p>
+              </div>
+              <div>
+                <p style="color: #94a3b8; margin: 0 0 0.25rem;">Address</p>
+                <p style="margin: 0; word-break: break-word; line-height: 1.4;">{{ c.address }}</p>
+              </div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ showDirectorResults }}">
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 1.5rem;">
+        <sc-for list="{{ directors }}" as="d" hint-placeholder-count="3">
+          <div onClick="{{ d.open }}" style="background: rgba(30,41,59,0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.1); border-radius: 1rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); animation: fadeIn 0.3s ease-out; padding: 1.5rem; cursor: pointer; height: 100%; display: flex; flex-direction: column; box-sizing: border-box;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+              <div style="display: flex; gap: 1rem; align-items: center;">
+                <div style="width: 48px; height: 48px; border-radius: 12px; background: rgba(139,92,246,0.1); display: flex; align-items: center; justify-content: center; color: #8b5cf6; flex-shrink: 0;">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 24px; height: 24px; flex-shrink: 0"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                </div>
+                <div>
+                  <h3 style="font-size: 1.1rem; margin: 0 0 0.25rem; font-weight: bold;">{{ d.name }}</h3>
+                  <p style="color: #94a3b8; font-size: 0.9rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 14px; height: 14px; flex-shrink: 0"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg> Born: {{ d.born }}
+                  </p>
+                </div>
+              </div>
+              <svg viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; width: 20px; height: 20px; flex-shrink: 0"><path d="m9 18 6-6-6-6"/></svg>
+            </div>
+            <div style="margin-top: auto; font-size: 0.9rem; color: #94a3b8;">
+              <div style="display: flex; gap: 0.5rem; align-items: flex-start;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-top: 2px; flex-shrink: 0; width: 16px; height: 16px; flex-shrink: 0"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
+                <span>{{ d.address }}</span>
+              </div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ isDashboard }}">
+    <div style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(15,23,42,0.8); backdrop-filter: blur(8px); z-index: 100; display: flex; justify-content: center; align-items: center; padding: 2rem; box-sizing: border-box;">
+      <div style="width: 100%; max-width: 900px; height: 90vh; position: relative; overflow: hidden; background: #0f172a; border: 1px solid rgba(255,255,255,0.1); border-radius: 1rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); animation: fadeIn 0.3s ease-out; display: flex; flex-direction: column;">
+        <button onClick="{{ goSearch }}" style="position: absolute; top: 1.5rem; right: 1.5rem; background: transparent; border: none; color: #94a3b8; cursor: pointer; z-index: 20; padding: 0; display: flex;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 24px; height: 24px; flex-shrink: 0"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+
+        <sc-if value="{{ isOfficer }}">
+          <div style="height: 100%; display: flex; flex-direction: column; animation: fadeIn 0.3s ease-out;">
+            <div style="padding: 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; gap: 1rem;">
+              <button onClick="{{ goOverview }}" style="padding: 0.5rem; background: rgba(255,255,255,0.1); border: none; border-radius: 0.5rem; color: #f8fafc; cursor: pointer; display: flex;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 20px; height: 20px; flex-shrink: 0"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+              </button>
+              <div>
+                <h2 style="font-size: 1.5rem; margin: 0 0 0.25rem; font-weight: bold;">HARGREAVES, Eleanor Jane</h2>
+                <p style="color: #94a3b8; margin: 0;">Officer History</p>
+              </div>
+            </div>
+            <div style="flex: 1; overflow-y: auto; padding: 1.5rem;">
+              <div style="display: grid; gap: 2rem;">
+                <div>
+                  <h3 style="display: flex; align-items: center; gap: 0.5rem; margin: 0 0 1rem; color: #3b82f6; font-size: 1.17em; font-weight: bold;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 20px; height: 20px; flex-shrink: 0"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg> Relevant Documents (3)
+                  </h3>
+                  <div style="display: grid; gap: 0.75rem;">
+                    <sc-for list="{{ officerDocs }}" as="o" hint-placeholder-count="3">
+                      <div style="padding: 1rem; background: rgba(59,130,246,0.1); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.1); border-radius: 1rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem;">
+                        <div>
+                          <div style="font-weight: 600;">{{ o.title }}</div>
+                          <div style="font-size: 0.85rem; color: #94a3b8;">{{ o.date }}</div>
+                        </div>
+                        <span style="font-size: 0.8rem; padding: 0.4rem 0.8rem; background: rgba(255,255,255,0.1); border-radius: 0.5rem; color: #f8fafc; white-space: nowrap;">View PDF</span>
+                      </div>
+                    </sc-for>
+                  </div>
+                </div>
+                <div>
+                  <h3 style="display: flex; align-items: center; gap: 0.5rem; margin: 0 0 1rem; font-size: 1.17em; font-weight: bold;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 20px; height: 20px; flex-shrink: 0"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/></svg> Appointments (4)
+                  </h3>
+                  <div style="display: grid; gap: 1rem;">
+                    <sc-for list="{{ appointments }}" as="a" hint-placeholder-count="4">
+                      <div style="padding: 1rem; background: rgba(30,41,59,0.4); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.1); border-radius: 1rem;">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.5rem; gap: 1rem;">
+                          <div style="font-weight: 600; font-size: 1.1rem;">{{ a.company }}</div>
+                          <span style="padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap; background: {{ a.badgeBg }}; color: {{ a.badgeFg }};">{{ a.badge }}</span>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; font-size: 0.9rem; color: #94a3b8;">
+                          <div><span style="display: block; margin-bottom: 0.25rem;">Role</span><span style="color: #f8fafc;">{{ a.role }}</span></div>
+                          <div><span style="display: block; margin-bottom: 0.25rem;">Company Number</span><span style="color: #f8fafc;">{{ a.number }}</span></div>
+                          <div><span style="display: block; margin-bottom: 0.25rem;">Appointed</span><span style="color: #f8fafc;">{{ a.appointed }}</span></div>
+                          <div><span style="display: block; margin-bottom: 0.25rem;">Resigned</span><span style="color: #f8fafc;">{{ a.resigned }}</span></div>
+                        </div>
+                      </div>
+                    </sc-for>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ isCompanyView }}" hint-placeholder-val="{{ true }}">
+        <div style="overflow-y: auto; padding: 2rem; height: 100%; box-sizing: border-box;">
+          <div style="margin-bottom: 1rem; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 1rem; padding-right: 2rem;">
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+              <h2 style="font-size: 2rem; margin: 0 0 0.5rem; font-weight: bold;">NORTHGATE MILLWORKS LIMITED</h2>
+              <svg viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 14px; height: 14px; flex-shrink: 0"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+            </div>
+            <div style="display: flex; gap: 1rem; color: #94a3b8; flex-wrap: wrap; align-items: center; margin-bottom: 1rem;">
+              <span style="padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; background: rgba(148,163,184,0.2); color: #cbd5e1; display: flex; align-items: center; gap: 0.25rem;">
+                #08472913
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 14px; height: 14px; flex-shrink: 0"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+              </span>
+              <span style="padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; text-transform: capitalize; letter-spacing: 0.05em; background: rgba(16,185,129,0.2); color: #34d399;">active</span>
+              <span style="padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; background: rgba(148,163,184,0.2); color: #cbd5e1;">ltd</span>
+              <span style="display: flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; color: #60a5fa; background: rgba(59,130,246,0.1); border: 1px solid rgba(59,130,246,0.2); padding: 0.3rem 0.6rem; border-radius: 0.5rem;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 14px; height: 14px; flex-shrink: 0"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg> View on Companies House
+              </span>
+            </div>
+
+            <div style="display: flex; gap: 1.5rem; margin-bottom: 1.5rem; padding: 1rem; background: rgba(15,23,42,0.5); border-radius: 0.75rem; border: 1px solid rgba(255,255,255,0.1); flex-wrap: wrap;">
+              <div style="min-width: 120px;">
+                <div style="font-size: 0.8rem; color: #94a3b8; margin-bottom: 0.25rem;">Risk Level</div>
+                <div style="font-weight: bold; color: #f59e0b;">MEDIUM RISK</div>
+              </div>
+              <div style="width: 1px; background: rgba(255,255,255,0.1);"></div>
+              <div>
+                <div style="font-size: 0.8rem; color: #94a3b8; margin-bottom: 0.25rem;">Insolvency</div>
+                <div style="font-weight: 600;">0 Cases</div>
+              </div>
+              <div>
+                <div style="font-size: 0.8rem; color: #94a3b8; margin-bottom: 0.25rem;">Outstanding Charges</div>
+                <div style="font-weight: 600;">2</div>
+              </div>
+            </div>
+
+            <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+              <div style="display: inline-flex; flex-wrap: wrap; background: rgba(15,23,42,0.6); padding: 4px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1);">
+                <button onClick="{{ goOverview }}" style="padding: 0.5rem 1.25rem; border-radius: 8px; font-size: 0.9rem; font-weight: 500; border: none; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; font-family: inherit; color: {{ ovFg }}; background: {{ ovBg }};">Overview</button>
+                <button onClick="{{ goFilings }}" style="padding: 0.5rem 1.25rem; border-radius: 8px; font-size: 0.9rem; font-weight: 500; border: none; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; font-family: inherit; color: {{ fiFg }}; background: {{ fiBg }};">Filing History</button>
+                <button onClick="{{ goCharges }}" style="padding: 0.5rem 1.25rem; border-radius: 8px; font-size: 0.9rem; font-weight: 500; border: none; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; font-family: inherit; color: {{ chFg }}; background: {{ chBg }};">Charges (3)</button>
+              </div>
+            </div>
+          </div>
+
+          <sc-if value="{{ isLoading }}">
+            <div style="text-align: center; padding: 4rem; color: #94a3b8;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block; margin: 0 auto 1rem; animation: spin 1s linear infinite; width: 24px; height: 24px; flex-shrink: 0"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+              Loading comprehensive risk data...
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ isOverview }}" hint-placeholder-val="{{ true }}">
+            <div style="display: grid; gap: 2rem;">
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                <div style="padding: 1rem; background: rgba(30,41,59,0.4); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.1); border-radius: 1rem;">
+                  <div style="color: #94a3b8; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 16px; height: 16px; flex-shrink: 0"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg> Incorporated
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 14px; height: 14px; flex-shrink: 0"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                  </div>
+                  <div>2013-03-14</div>
+                </div>
+                <div style="padding: 1rem; background: rgba(30,41,59,0.4); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.1); border-radius: 1rem;">
+                  <div style="color: #94a3b8; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 16px; height: 16px; flex-shrink: 0"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg> Address
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 14px; height: 14px; flex-shrink: 0"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                  </div>
+                  <div style="font-size: 0.9rem;">Unit 7 Bantham Trading Estate, Sheffield S9 1XH</div>
+                </div>
+                <div style="padding: 1rem; background: rgba(30,41,59,0.4); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.1); border-radius: 1rem;">
+                  <div style="color: #94a3b8; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 16px; height: 16px; flex-shrink: 0"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg> SIC Codes
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 14px; height: 14px; flex-shrink: 0"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                  </div>
+                  <div style="font-size: 0.9rem;">
+                    <div>16230</div>
+                    <div>43320</div>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <h3 style="display: flex; align-items: center; gap: 0.5rem; margin: 0 0 1rem; font-size: 1.17em; font-weight: bold;">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 20px; height: 20px; flex-shrink: 0"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> Officers (5)
+                  <svg viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 14px; height: 14px; flex-shrink: 0"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                </h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem;">
+                  <sc-for list="{{ officers }}" as="o" hint-placeholder-count="5">
+                    <div onClick="{{ o.open }}" style="padding: 1rem; background: rgba(30,41,59,0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.1); border-radius: 1rem; cursor: pointer;">
+                      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem;">
+                        <p style="font-weight: 600; margin: 0 0 0.25rem;">{{ o.name }}</p>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; width: 16px; height: 16px; flex-shrink: 0"><path d="m9 18 6-6-6-6"/></svg>
+                      </div>
+                      <p style="font-size: 0.85rem; color: #94a3b8; text-transform: capitalize; margin: 0 0 0.5rem;">{{ o.role }}</p>
+                      <div style="font-size: 0.8rem; color: #94a3b8; display: grid; gap: 0.25rem;">
+                        <div>Nationality: {{ o.nationality }}</div>
+                        <div>Residence: {{ o.residence }}</div>
+                        <div>Occupation: {{ o.occupation }}</div>
+                        <div>Born: {{ o.born }}</div>
+                      </div>
+                      <span style="padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-top: 0.75rem; display: inline-block; background: {{ o.badgeBg }}; color: {{ o.badgeFg }};">{{ o.badge }}</span>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ isFilings }}">
+            <div style="padding: 1.5rem; margin-top: 2rem; background: rgba(30,41,59,0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.1); border-radius: 1rem;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+                <h3 style="display: flex; align-items: center; gap: 0.5rem; margin: 0; font-size: 1.17em; font-weight: bold;">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 20px; height: 20px; flex-shrink: 0"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg> Filing History
+                </h3>
+                <div style="display: inline-flex; background: rgba(15,23,42,0.6); padding: 4px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1);">
+                  <sc-for list="{{ filingCats }}" as="f" hint-placeholder-count="5">
+                    <button style="font-size: 0.8rem; padding: 0.35rem 0.75rem; border-radius: 8px; font-weight: 500; border: none; cursor: pointer; font-family: inherit; color: {{ f.fg }}; background: {{ f.bg }};">{{ f.label }}</button>
+                  </sc-for>
+                </div>
+              </div>
+
+              <div style="position: relative; display: flex; align-items: center; margin-bottom: 1.5rem;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; left: 1rem; width: 18px; height: 18px; flex-shrink: 0"><path d="M3 4.5h18l-6.75 8.25v6l-4.5 2.25v-8.25z"/></svg>
+                <input type="text" placeholder="Search filing history..." style="width: 100%; padding: 1rem 1rem 1rem 3rem; background: rgba(15,23,42,0.6); border: 1px solid rgba(255,255,255,0.1); border-radius: 0.75rem; color: white; font-size: 1rem; box-sizing: border-box; font-family: inherit;" />
+              </div>
+
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; padding: 0.75rem 1rem; background: rgba(255,255,255,0.03); border-radius: 0.75rem; border: 1px solid rgba(255,255,255,0.1); gap: 1rem;">
+                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                  <span style="width: 1.15em; height: 1.15em; border-radius: 0.25em; background: #3b82f6; border: 1px solid #3b82f6; display: grid; place-content: center; flex-shrink: 0;">
+                    <span style="width: 0.65em; height: 0.65em; background: white; clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);"></span>
+                  </span>
+                  <span style="font-size: 0.9rem; color: #94a3b8;">Select All (28 visible)</span>
+                </div>
+                <button style="padding: 0.4rem 1rem; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 0.5rem; border-radius: 0.5rem; font-weight: 500; cursor: pointer; border: none; background: #3b82f6; color: white; font-family: inherit; white-space: nowrap;">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 16px; height: 16px; flex-shrink: 0"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg> Download 4 Files
+                </button>
+              </div>
+
+              <div style="display: grid; gap: 1rem; max-height: 600px; overflow-y: auto; padding-right: 0.5rem;">
+                <sc-for list="{{ filings }}" as="f" hint-placeholder-count="6">
+                  <div style="display: flex; align-items: flex-start; gap: 1rem; padding: 1.25rem; border-radius: 0.75rem; background: {{ f.rowBg }}; border: 1px solid {{ f.rowBorder }}; opacity: {{ f.opacity }};">
+                    <div style="padding-top: 0.25rem;">
+                      <span style="width: 1.15em; height: 1.15em; border-radius: 0.25em; display: grid; place-content: center; flex-shrink: 0; background: {{ f.boxBg }}; border: 1px solid {{ f.boxBorder }};">
+                        <span style="width: 0.65em; height: 0.65em; background: {{ f.tick }}; clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);"></span>
+                      </span>
+                    </div>
+                    <div style="min-width: 100px; padding-top: 0.25rem;">
+                      <div style="font-size: 0.9rem; font-weight: 600; color: #f8fafc;">{{ f.date }}</div>
+                      <div style="font-size: 0.8rem; color: #94a3b8; margin-top: 0.25rem;">{{ f.category }}</div>
+                    </div>
+                    <div style="flex: 1; min-width: 0;">
+                      <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.25rem; flex-wrap: wrap;">
+                        <span style="font-weight: 600; font-size: 1.1rem; color: white; word-break: break-word; line-height: 1.4;">{{ f.title }}</span>
+                      </div>
+                      <div style="font-size: 0.9rem; color: #94a3b8; margin-bottom: 0.25rem;">{{ f.subtitle }}</div>
+                    </div>
+                    <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 0.5rem;">
+                      <span style="display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(59,130,246,0.1); color: #60a5fa; padding: 0.5rem 1rem; border: 1px solid rgba(59,130,246,0.2); border-radius: 0.5rem; font-weight: 500; white-space: nowrap;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 16px; height: 16px; flex-shrink: 0"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg> View PDF
+                      </span>
+                      <span style="font-size: 0.8rem; color: #94a3b8;">{{ f.pages }} pages</span>
+                    </div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ isCharges }}">
+            <div>
+              <h3 style="display: flex; align-items: center; gap: 0.5rem; margin: 0 0 1rem; font-size: 1.17em; font-weight: bold;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 20px; height: 20px; flex-shrink: 0"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg> Charges (3)
+                <svg viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 14px; height: 14px; flex-shrink: 0"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+              </h3>
+              <div style="display: grid; gap: 1.5rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                  <h2 style="font-size: 1.5rem; display: flex; align-items: center; gap: 0.75rem; margin: 0; font-weight: bold;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 24px; height: 24px; flex-shrink: 0"><path d="m14 13-8.381 8.38a1 1 0 0 1-3.001-3l8.384-8.381"/><path d="m16 16 6-6"/><path d="m21.5 10.5-8-8"/><path d="m8 8 6-6"/><path d="m8.5 7.5 8 8"/></svg>
+                    Charges <span style="font-size: 1rem; opacity: 0.7; font-weight: normal;">(3)</span>
+                  </h2>
+                  <div style="display: inline-flex; flex-wrap: wrap; background: rgba(15,23,42,0.6); padding: 4px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1);">
+                    <button style="padding: 0.5rem 1.25rem; border-radius: 8px; font-size: 0.9rem; font-weight: 500; border: none; cursor: pointer; font-family: inherit; color: white; background: #3b82f6;">All</button>
+                    <button style="padding: 0.5rem 1.25rem; border-radius: 8px; font-size: 0.9rem; font-weight: 500; border: none; cursor: pointer; font-family: inherit; color: #94a3b8; background: transparent;">Outstanding</button>
+                    <button style="padding: 0.5rem 1.25rem; border-radius: 8px; font-size: 0.9rem; font-weight: 500; border: none; cursor: pointer; font-family: inherit; color: #94a3b8; background: transparent;">Satisfied</button>
+                  </div>
+                </div>
+                <div style="display: grid; gap: 1rem;">
+                  <sc-for list="{{ charges }}" as="c" hint-placeholder-count="3">
+                    <div style="padding: 1.5rem; display: flex; gap: 1.5rem; align-items: flex-start; background: rgba(30,41,59,0.4); border: 1px solid rgba(255,255,255,0.1); border-radius: 1rem; backdrop-filter: blur(12px);">
+                      <div style="flex: 1; min-width: 0;">
+                        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem; flex-wrap: wrap;">
+                          <h3 style="font-size: 1.1rem; font-weight: 600; margin: 0;">{{ c.title }}</h3>
+                          <span style="padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; background: {{ c.badgeBg }}; color: {{ c.badgeFg }};">{{ c.status }}</span>
+                        </div>
+                        <div style="display: grid; grid-template-columns: auto 1fr; gap: 0.5rem 1rem; font-size: 0.9rem; color: #94a3b8;">
+                          <div style="min-width: 100px;">Charge Code:</div>
+                          <div style="color: #f8fafc;">{{ c.code }}</div>
+                          <div>Created:</div>
+                          <div style="color: #f8fafc;">{{ c.created }}</div>
+                          <div>Delivered:</div>
+                          <div style="color: #f8fafc;">{{ c.delivered }}</div>
+                        </div>
+                        <div style="margin-top: 1rem; background: rgba(0,0,0,0.2); padding: 0.75rem; border-radius: 0.5rem; font-size: 0.85rem;">
+                          <div style="color: #94a3b8; margin-bottom: 0.25rem; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em;">Particulars</div>
+                          <div style="line-height: 1.4;">{{ c.particulars }}</div>
+                        </div>
+                      </div>
+                      <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 0.5rem; min-width: 160px;">
+                        <button style="display: flex; align-items: center; gap: 0.5rem; width: 100%; justify-content: center; padding: 0.5rem 1rem; border-radius: 0.5rem; font-weight: 500; cursor: pointer; border: none; background: #3b82f6; color: white; font-family: inherit; font-size: 1rem;">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 16px; height: 16px; flex-shrink: 0"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg> Download PDF
+                        </button>
+                        <div style="font-size: 0.75rem; color: #10b981; display: flex; align-items: center; gap: 0.25rem;">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 12px; height: 12px; flex-shrink: 0"><path d="M20 6 9 17l-5-5"/></svg> Found MR01 ({{ c.created }})
+                        </div>
+                      </div>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+            </div>
+          </sc-if>
+        </div>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const ICON = (n) => `icons/${n}.svg`;
+
+class Component extends DCLogic {
+  state = { screen: 'search' };
+
+  go(s) { return () => this.setState({ screen: s }); }
+
+  renderVals() {
+    const s = this.state.screen;
+    const on = (v) => ({ bg: v ? '#3b82f6' : 'transparent', fg: v ? 'white' : '#94a3b8' });
+
+    const defs = [
+      ['login', 'Login'], ['search', 'Search'], ['directors', 'Directors'],
+      ['bulk', 'Bulk'], ['loading', 'Loading'], ['overview', 'Overview'],
+      ['filings', 'Filings'], ['charges', 'Charges'], ['officer', 'Officer'],
+    ];
+
+    const dash = ['loading', 'overview', 'filings', 'charges', 'officer'].includes(s);
+
+    return {
+      screens: defs.map(([id, label]) => ({
+        label, go: this.go(id),
+        bg: s === id ? '#3b82f6' : 'rgba(255,255,255,0.06)',
+        fg: s === id ? '#fff' : '#94a3b8',
+      })),
+
+      isLogin: s === 'login',
+      isApp: s !== 'login',
+      isBulk: s === 'bulk',
+      isSingle: s !== 'bulk',
+      isDashboard: dash,
+      isLoading: s === 'loading',
+      isOverview: s === 'overview',
+      isFilings: s === 'filings',
+      isCharges: s === 'charges',
+      isOfficer: s === 'officer',
+      isCompanyView: dash && s !== 'officer',
+
+      goSearch: this.go('search'), goDirectors: this.go('directors'),
+      goBulk: this.go('bulk'), goOverview: this.go('overview'),
+      goFilings: this.go('filings'), goCharges: this.go('charges'),
+
+      ...(() => {
+        const o = {};
+        const map = { single: s !== 'bulk', bulk: s === 'bulk', co: s !== 'directors', dir: s === 'directors', ov: s === 'overview' || s === 'loading', fi: s === 'filings', ch: s === 'charges' };
+        for (const k in map) { const c = on(map[k]); o[k + 'Bg'] = c.bg; o[k + 'Fg'] = c.fg; }
+        return o;
+      })(),
+
+      queryText: s === 'directors' ? 'Hargreaves' : 'Northgate',
+      showSuggestions: s === 'search',
+      showExport: s === 'search',
+      showCompanyResults: s === 'search',
+      showDirectorResults: s === 'directors',
+
+      suggestions: [
+        { name: 'NORTHGATE MILLWORKS LIMITED', sub: '#08472913', bg: 'rgba(59, 130, 246, 0.1)' },
+        { name: 'NORTHGATE JOINERY (UK) LTD', sub: '#09931274', bg: 'transparent' },
+        { name: 'NORTHGATE TIMBER HOLDINGS LIMITED', sub: '#06118820', bg: 'transparent' },
+      ],
+
+      bulkList: ['Northgate Millworks', 'Ashcombe Logistics', 'Pellow & Sons'],
+
+      companies: [
+        { name: 'NORTHGATE MILLWORKS LIMITED', number: '08472913', status: 'active', created: '2013-03-14', address: 'Sheffield', ok: true, bad: false, badgeBg: 'rgba(16,185,129,0.2)', badgeFg: '#34d399', open: this.go('overview') },
+        { name: 'ASHCOMBE LOGISTICS LTD', number: '11204486', status: 'liquidation', created: '2018-01-29', address: 'Coventry', ok: false, bad: true, badgeBg: 'rgba(239,68,68,0.2)', badgeFg: '#f87171', open: this.go('overview') },
+        { name: 'PELLOW & SONS (HOLDINGS) LIMITED', number: '04471902', status: 'active', created: '2002-06-11', address: 'Bristol', ok: true, bad: false, badgeBg: 'rgba(16,185,129,0.2)', badgeFg: '#34d399', open: this.go('overview') },
+      ],
+
+      directors: [
+        { name: 'HARGREAVES, Eleanor Jane', born: '1974-08', address: 'Unit 7 Bantham Trading Estate, Sheffield, S9 1XH', open: this.go('officer') },
+        { name: 'HARGREAVES, Peter Alan', born: '1969-02', address: '12 Wolsey Court, Leeds, LS1 4TP', open: this.go('officer') },
+        { name: 'HARGREAVES-BOYD, Simon', born: '1981-11', address: 'The Old Dairy, Marsden Lane, Huddersfield, HD7 6AA', open: this.go('officer') },
+      ],
+
+      officers: [
+        { name: 'HARGREAVES, Eleanor Jane', role: 'director', nationality: 'British', residence: 'England', occupation: 'Company Director', born: '1974 -8', badge: 'Active', badgeBg: 'rgba(16,185,129,0.2)', badgeFg: '#34d399', open: this.go('officer') },
+        { name: 'HARGREAVES, Peter Alan', role: 'director', nationality: 'British', residence: 'England', occupation: 'Joiner', born: '1969 -2', badge: 'Active', badgeBg: 'rgba(16,185,129,0.2)', badgeFg: '#34d399', open: this.go('officer') },
+        { name: 'CLOUGH, Marianne', role: 'secretary', nationality: 'British', residence: 'United Kingdom', occupation: 'Accountant', born: '1980 -5', badge: 'Active', badgeBg: 'rgba(16,185,129,0.2)', badgeFg: '#34d399', open: this.go('officer') },
+        { name: 'DENBY, Raymond', role: 'director', nationality: 'British', residence: 'England', occupation: 'Sales Director', born: '1962 -9', badge: 'Resigned 2019-11-30', badgeBg: 'rgba(148,163,184,0.2)', badgeFg: '#cbd5e1', open: this.go('officer') },
+        { name: 'WHITTAKER, Susan Mary', role: 'director', nationality: 'British', residence: 'England', occupation: 'Consultant', born: '1971 -4', badge: 'Resigned 2016-04-05', badgeBg: 'rgba(148,163,184,0.2)', badgeFg: '#cbd5e1', open: this.go('officer') },
+      ],
+
+      filingCats: [
+        { label: 'All', bg: '#3b82f6', fg: 'white' },
+        { label: 'Accounts', bg: 'transparent', fg: '#94a3b8' },
+        { label: 'Confirmation Statements', bg: 'transparent', fg: '#94a3b8' },
+        { label: 'Officers', bg: 'transparent', fg: '#94a3b8' },
+        { label: 'Charges', bg: 'transparent', fg: '#94a3b8' },
+      ],
+
+      filings: [
+        { date: '2024-11-02', category: 'accounts', title: 'Accounts', subtitle: 'Small Company made up to 2024-03-31', pages: 11, sel: true },
+        { date: '2024-04-18', category: 'confirmation statement', title: 'Confirmation Statement', subtitle: 'Made up to 2024-03-14', pages: 3, sel: true },
+        { date: '2023-10-27', category: 'mortgage', title: 'Charge Registered', subtitle: 'Charge code 0847 2913 0004 created on 2023-10-19', pages: 8, sel: false },
+        { date: '2023-06-09', category: 'officers', title: 'Termination', subtitle: 'Termination of appointment of Raymond Denby as a Director on 2019-11-30', pages: 1, sel: false },
+        { date: '2022-12-01', category: 'accounts', title: 'Accounts', subtitle: 'Micro-entity made up to 2022-03-31', pages: 9, sel: true },
+        { date: '2013-03-14', category: 'incorporation', title: 'Incorporation', subtitle: 'Company incorporated', pages: 14, sel: false },
+      ].map((f) => ({
+        ...f,
+        rowBg: f.sel ? 'rgba(59, 130, 246, 0.1)' : 'rgba(30, 41, 59, 0.4)',
+        rowBorder: f.sel ? '#3b82f6' : 'rgba(255,255,255,0.1)',
+        boxBg: f.sel ? '#3b82f6' : 'rgba(255,255,255,0.05)',
+        boxBorder: f.sel ? '#3b82f6' : 'rgba(255,255,255,0.1)',
+        tick: f.sel ? 'white' : 'transparent',
+        opacity: 1,
+      })),
+
+      charges: [
+        { title: 'LLOYDS BANK PLC', status: 'outstanding', code: '0847 2913 0004', created: '2023-10-19', delivered: '2023-10-27', particulars: 'Unit 7 Bantham Trading Estate, Sheffield S9 1XH. By way of legal mortgage, fixed and floating charge over all assets.', badgeBg: 'rgba(245,158,11,0.2)', badgeFg: '#fbbf24' },
+        { title: 'CLOSE BROTHERS LIMITED', status: 'outstanding', code: '0847 2913 0003', created: '2021-05-04', delivered: '2021-05-11', particulars: 'Fixed charge over specified plant and machinery, including CNC milling equipment.', badgeBg: 'rgba(245,158,11,0.2)', badgeFg: '#fbbf24' },
+        { title: 'HSBC UK BANK PLC', status: 'fully-satisfied', code: '0847 2913 0001', created: '2014-08-22', delivered: '2014-08-29', particulars: 'Debenture creating fixed and floating charges over the undertaking and all property and assets.', badgeBg: 'rgba(16,185,129,0.2)', badgeFg: '#34d399' },
+      ],
+
+      officerDocs: [
+        { title: 'Appointment - Appointment of Eleanor Jane Hargreaves as a Director', date: '2013-03-14' },
+        { title: 'Change of Details - Update for Eleanor Jane Hargreaves', date: '2019-07-22' },
+        { title: 'Termination - Termination of appointment of Eleanor Jane Hargreaves as a Director', date: '2021-02-15' },
+      ],
+
+      appointments: [
+        { company: 'NORTHGATE MILLWORKS LIMITED', role: 'director', number: '08472913', appointed: '2013-03-14', resigned: '—', badge: 'Active', badgeBg: 'rgba(16,185,129,0.2)', badgeFg: '#34d399' },
+        { company: 'NORTHGATE TIMBER HOLDINGS LIMITED', role: 'director', number: '06118820', appointed: '2010-09-01', resigned: '—', badge: 'Active', badgeBg: 'rgba(16,185,129,0.2)', badgeFg: '#34d399' },
+        { company: 'BANTHAM ESTATES (SHEFFIELD) LTD', role: 'secretary', number: '09114772', appointed: '2014-06-30', resigned: '2021-02-15', badge: 'Resigned', badgeBg: 'rgba(148,163,184,0.2)', badgeFg: '#cbd5e1' },
+        { company: 'HARGREAVES JOINERY SUPPLIES LIMITED', role: 'director', number: '05528401', appointed: '2005-08-17', resigned: '2016-11-04', badge: 'Resigned', badgeBg: 'rgba(148,163,184,0.2)', badgeFg: '#cbd5e1' },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>

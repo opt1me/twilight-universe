@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+  body { margin: 0; background: #08090b; }
+  a { color: #4bb8d4; text-decoration: none; }
+  a:hover { color: #7fd0e5; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+</style>
+</helmet>
+
+<div style="min-height: 100vh; background: #08090b; padding: 0 0 76px; font-family: 'Space Grotesk', system-ui, sans-serif;">
+
+  <!-- ══ harness ══ -->
+  <div style="position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 400; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px; padding: 6px; background: rgba(8, 9, 11, 0.95); border: 1px solid #262b33; border-radius: 14px; max-width: calc(100vw - 24px); box-shadow: 0 12px 34px rgba(0,0,0,0.6);">
+    <sc-for list="{{ screens }}" as="s" hint-placeholder-count="10">
+      <button onClick="{{ s.go }}" style="font-family: 'JetBrains Mono', monospace; font-size: 10.5px; font-weight: 500; line-height: 1; letter-spacing: 0.06em; text-transform: uppercase; padding: 7px 9px; border-radius: 7px; border: none; cursor: pointer; background: {{ s.bg }}; color: {{ s.fg }};">{{ s.label }}</button>
+    </sc-for>
+    <span style="width: 1px; height: 20px; background: #262b33; margin: 0 4px;"></span>
+    <button onClick="{{ toggleViewport }}" style="font-family: 'JetBrains Mono', monospace; font-size: 10.5px; font-weight: 700; line-height: 1; letter-spacing: 0.06em; text-transform: uppercase; padding: 7px 10px; border-radius: 7px; border: none; cursor: pointer; background: #4bb8d4; color: #08222b;">{{ viewportLabel }}</button>
+  </div>
+
+  <!-- ══ login gate ══ -->
+  <sc-if value="{{ isLogin }}">
+    <div style="min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; background: #0b0d10; box-sizing: border-box;">
+      <div style="width: 100%; max-width: 380px;">
+        <div style="display: flex; align-items: center; gap: 11px; margin-bottom: 30px;">
+          <span style="width: 34px; height: 34px; border-radius: 8px; background: #4bb8d4; color: #08222b; display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace; font-size: 17px; font-weight: 700;">C</span>
+          <span style="font-size: 20px; font-weight: 600; color: #e8eaed; letter-spacing: -0.01em;">Compendium</span>
+        </div>
+        <div style="border: 1px solid #1e232a; border-radius: 10px; background: #12151a; overflow: hidden;">
+          <div style="padding: 22px 24px 24px;">
+            <h1 style="margin: 0 0 6px; font-size: 17px; font-weight: 600; color: #e8eaed;">Restricted access</h1>
+            <p style="margin: 0 0 22px; font-size: 13.5px; line-height: 1.55; color: #8b929e; text-wrap: pretty;">This instance is private. Enter the access code to continue.</p>
+            <div style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: 0.14em; text-transform: uppercase; color: #6c7382; margin-bottom: 8px;">Access code</div>
+            <div style="display: flex; align-items: center; gap: 10px; height: 42px; padding: 0 13px; border: 1px solid #2f6b7d; border-radius: 6px; background: #14171c; box-shadow: 0 0 0 3px rgba(75, 184, 212, 0.1);">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#6c7382" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 15px; height: 15px; flex-shrink: 0;"><rect width="18" height="11" x="3" y="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>
+              <span style="font-family: 'JetBrains Mono', monospace; font-size: 15px; color: #e8eaed; letter-spacing: 0.28em;">••••••••</span>
+              <span style="width: 1px; height: 17px; background: #4bb8d4; margin-left: -4px; animation: pulse 1.1s ease-in-out infinite;"></span>
+            </div>
+            <div onClick="{{ goSearch }}" style="display: flex; align-items: center; justify-content: center; gap: 8px; height: 42px; margin-top: 14px; border-radius: 6px; background: #4bb8d4; color: #08222b; font-size: 14px; font-weight: 600; cursor: pointer;">
+              Unlock
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width: 14px; height: 14px;"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>
+            </div>
+          </div>
+          <div style="padding: 13px 24px; border-top: 1px solid #1e232a; background: #0f1216; font-size: 12px; line-height: 1.5; color: #6c7382; text-wrap: pretty;">The gate is convenience only &mdash; it does not protect the API proxy behind it.</div>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- ══ app shell ══ -->
+  <sc-if value="{{ isApp }}" hint-placeholder-val="{{ true }}">
+    <div style="width: {{ frameWidth }}; max-width: 100%; margin: {{ frameMargin }}; border: {{ frameBorder }}; border-radius: {{ frameRadius }}; overflow: hidden; background: #0b0d10; color: #e8eaed; display: flex; min-height: {{ frameMinHeight }};">
+
+      <sc-if value="{{ showRail }}" hint-placeholder-val="{{ true }}">
+        <div style="width: 60px; flex-shrink: 0; background: #0e1114; border-right: 1px solid #1e232a; display: flex; flex-direction: column; align-items: center; padding: 14px 0; gap: 6px;">
+          <div style="width: 30px; height: 30px; border-radius: 7px; background: #4bb8d4; color: #08222b; display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 700; margin-bottom: 12px;">C</div>
+          <sc-for list="{{ railItems }}" as="r" hint-placeholder-count="3">
+            <div onClick="{{ r.go }}" title="{{ r.label }}" style="width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; background: {{ r.bg }};">
+              <sc-if value="{{ r.isSearch }}" hint-placeholder-val="{{ true }}"><svg viewBox="0 0 24 24" fill="none" stroke="{{ r.stroke }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 17px; height: 17px;"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></svg></sc-if>
+              <sc-if value="{{ r.isBulk }}"><svg viewBox="0 0 24 24" fill="none" stroke="{{ r.stroke }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 17px; height: 17px;"><path d="M3 5h.01" /><path d="M3 12h.01" /><path d="M3 19h.01" /><path d="M8 5h13" /><path d="M8 12h13" /><path d="M8 19h13" /></svg></sc-if>
+              <sc-if value="{{ r.isCompany }}"><svg viewBox="0 0 24 24" fill="none" stroke="{{ r.stroke }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 17px; height: 17px;"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" /></svg></sc-if>
+            </div>
+          </sc-for>
+          <div style="margin-top: auto; width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#6c7382" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 16px; height: 16px;"><rect width="18" height="11" x="3" y="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>
+          </div>
+        </div>
+      </sc-if>
+
+      <div style="flex: 1; min-width: 0; display: flex; flex-direction: column;">
+
+        <!-- top bar -->
+        <div style="display: flex; align-items: center; gap: 14px; padding: 0 {{ gutter }}; height: 54px; flex-shrink: 0; border-bottom: 1px solid #1e232a; background: #0e1114;">
+          <sc-if value="{{ isMobile }}">
+            <span style="width: 26px; height: 26px; border-radius: 6px; background: #4bb8d4; color: #08222b; display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700; flex-shrink: 0;">C</span>
+          </sc-if>
+          <sc-if value="{{ hasCrumb }}">
+            <div style="display: flex; align-items: center; gap: 9px; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.05em; color: #6c7382; min-width: 0;">
+              <span onClick="{{ crumbBack }}" style="cursor: pointer; white-space: nowrap;">{{ crumbFrom }}</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width: 11px; height: 11px; flex-shrink: 0;"><path d="m9 18 6-6-6-6" /></svg>
+              <span style="color: #e8eaed; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ crumbTo }}</span>
+            </div>
+          </sc-if>
+          <div style="flex: 1; display: flex; align-items: center; gap: 10px; max-width: 400px; margin-left: auto; height: 32px; padding: 0 11px; border: 1px solid #262b33; border-radius: 6px; background: #14171c; cursor: pointer;" onClick="{{ goSearch }}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#6c7382" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 14px; height: 14px; flex-shrink: 0;"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></svg>
+            <span style="font-size: 13px; color: #6c7382; overflow: hidden; white-space: nowrap;">Search</span>
+            <sc-if value="{{ isDesktop }}" hint-placeholder-val="{{ true }}">
+              <span style="margin-left: auto; font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #565d6a; border: 1px solid #2a3038; border-radius: 4px; padding: 1px 5px; flex-shrink: 0;">⌘K</span>
+            </sc-if>
+          </div>
+        </div>
+
+        <!-- ═══════════ SEARCH ═══════════ -->
+        <sc-if value="{{ isSearch }}" hint-placeholder-val="{{ true }}">
+          <div style="padding: {{ gutter }}; display: flex; flex-direction: column; gap: 22px;">
+            <div>
+              <h1 style="margin: 0 0 4px; font-size: 22px; font-weight: 600; letter-spacing: -0.015em;">Search Companies House</h1>
+              <p style="margin: 0; font-size: 13.5px; color: #8b929e;">Companies and officers, by name or registration number.</p>
+            </div>
+
+            <div>
+              <div style="display: flex; gap: 4px; padding: 4px; border: 1px solid #1e232a; border-radius: 8px; background: #12151a; width: fit-content; margin-bottom: 12px;">
+                <span onClick="{{ setTypeCompany }}" style="display: flex; align-items: center; gap: 7px; padding: 7px 13px; border-radius: 5px; font-size: 13px; font-weight: 500; cursor: pointer; background: {{ typeCoBg }}; color: {{ typeCoFg }};">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 14px; height: 14px;"><path d="M10 12h4" /><path d="M10 8h4" /><path d="M14 21v-3a2 2 0 0 0-4 0v3" /><path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2" /><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16" /></svg>
+                  Companies
+                </span>
+                <span onClick="{{ setTypeOfficer }}" style="display: flex; align-items: center; gap: 7px; padding: 7px 13px; border-radius: 5px; font-size: 13px; font-weight: 500; cursor: pointer; background: {{ typeDirBg }}; color: {{ typeDirFg }};">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 14px; height: 14px;"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
+                  Officers
+                </span>
+              </div>
+
+              <div style="position: relative;">
+                <div style="display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 14px; border: 1px solid #2f6b7d; border-radius: 8px; background: #14171c; box-shadow: 0 0 0 3px rgba(75, 184, 212, 0.09);">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="#4bb8d4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 17px; height: 17px; flex-shrink: 0;"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></svg>
+                  <span style="font-size: 15px; color: #e8eaed;">northgate</span>
+                  <span style="width: 1px; height: 18px; background: #4bb8d4; animation: pulse 1.1s ease-in-out infinite;"></span>
+                  <span style="margin-left: auto; display: flex; align-items: center; gap: 8px; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: #6c7382; flex-shrink: 0;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#4bb8d4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="width: 13px; height: 13px; animation: spin 0.9s linear infinite;"><path d="M21 12a9 9 0 1 1-6.219-8.56" /></svg>
+                    <span style="display: {{ hideOnMobile }};">searching</span>
+                  </span>
+                </div>
+                <div style="margin-top: 6px; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: 0.06em; color: #565d6a;">14 matches &middot; ranked by name match</div>
+              </div>
+            </div>
+
+            <!-- results table -->
+            <div style="border: 1px solid #1e232a; border-radius: 8px; background: #12151a; overflow: hidden;">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid #1e232a; background: #14171c;">
+                <span style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: 0.14em; text-transform: uppercase; color: #8b929e;">Results</span>
+                <span onClick="{{ goBulkAdd }}" style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #4bb8d4; cursor: pointer; white-space: nowrap;">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width: 12px; height: 12px;"><path d="M5 12h14" /><path d="M12 5v14" /></svg>
+                  Add all to a screening list
+                </span>
+              </div>
+              <sc-for list="{{ results }}" as="r" hint-placeholder-count="5">
+                <div onClick="{{ r.open }}" style="display: grid; grid-template-columns: {{ resultCols }}; align-items: center; gap: 14px; padding: 14px 16px; border-bottom: 1px solid #1a1e24; cursor: pointer;">
+                  <div style="min-width: 0;">
+                    <div style="display: flex; align-items: center; gap: 9px; flex-wrap: wrap;">
+                      <span style="font-size: 14px; font-weight: 500;">{{ r.name }}</span>
+                      <span style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; padding: 2px 7px; border-radius: 4px; white-space: nowrap; color: {{ r.statusFg }}; background: {{ r.statusBg }};">{{ r.status }}</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 9px; margin-top: 4px; font-size: 12px; color: #8b929e;">
+                      <span style="font-family: 'JetBrains Mono', monospace;">{{ r.number }}</span>
+                      <span style="width: 3px; height: 3px; border-radius: 50%; background: #3a414b;"></span>
+                      <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ r.address }}</span>
+                    </div>
+                  </div>
+                  <sc-if value="{{ isDesktop }}" hint-placeholder-val="{{ true }}">
+                    <div style="font-family: 'JetBrains Mono', monospace; font-size: 12.5px; color: #8b929e;">{{ r.incorporated }}</div>
+                    <div style="display: flex; align-items: center; gap: 9px;">
+                      <span style="width: 40px; height: 4px; border-radius: 2px; background: #22272f; flex-shrink: 0;"><span style="display: block; height: 4px; border-radius: 2px; width: {{ r.scorePct }}; background: {{ r.scoreColor }};"></span></span>
+                      <span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700; color: {{ r.scoreColor }};">{{ r.score }}</span>
+                    </div>
+                  </sc-if>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="#4a5260" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 14px; height: 14px;"><path d="m9 18 6-6-6-6" /></svg>
+                </div>
+              </sc-for>
+              <div style="padding: 12px 16px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #565d6a;">Showing 5 of 14</div>
+            </div>
+
+            <div>
+              <div style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: 0.14em; text-transform: uppercase; color: #6c7382; margin-bottom: 10px;">Recent</div>
+              <div style="display: flex; flex-wrap: wrap; gap: 7px;">
+                <sc-for list="{{ recents }}" as="t" hint-placeholder-count="4">
+                  <span style="display: flex; align-items: center; gap: 7px; height: 28px; padding: 0 11px; border: 1px solid #1e232a; border-radius: 6px; background: #12151a; font-size: 12.5px; color: #b6bcc6; cursor: pointer;">
+                    <span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #565d6a;">{{ t.tag }}</span>
+                    {{ t.label }}
+                  </span>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+        </sc-if>
+
+        <!-- ═══════════ COMPANY ═══════════ -->
+        <sc-if value="{{ onCompany }}">
+          <div style="padding: {{ gutter }} {{ gutter }} 0;">
+            <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; flex-wrap: wrap;">
+              <div style="min-width: 0; flex: 1;">
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap;">
+                  <span style="display: flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 5px; background: rgba(87,185,138,0.12); border: 1px solid rgba(87,185,138,0.28); font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: #57b98a;">Active</span>
+                  <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #8b929e;">08472913</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="#565d6a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 12px; height: 12px; cursor: pointer;"><rect width="14" height="14" x="8" y="8" rx="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg>
+                </div>
+                <h1 style="margin: 0; font-size: {{ h1Size }}; font-weight: 600; line-height: 1.15; letter-spacing: -0.02em;">Northgate Millworks Limited</h1>
+                <div style="display: flex; align-items: {{ metaAlign }}; flex-direction: {{ metaDir }}; gap: {{ metaGap }}; margin-top: 9px; font-size: 13px; color: #8b929e;">
+                  <span>Private limited company</span>
+                  <sc-if value="{{ isDesktop }}" hint-placeholder-val="{{ true }}"><span style="width: 3px; height: 3px; border-radius: 50%; background: #3a414b;"></span></sc-if>
+                  <span>Incorporated <span style="font-family: 'JetBrains Mono', monospace; color: #c3c8d0;">14 Mar 2013</span></span>
+                  <sc-if value="{{ isDesktop }}" hint-placeholder-val="{{ true }}"><span style="width: 3px; height: 3px; border-radius: 50%; background: #3a414b;"></span></sc-if>
+                  <span>Sheffield S9 1XH</span>
+                </div>
+              </div>
+              <div style="display: flex; gap: 8px; flex-shrink: 0;">
+                <span style="display: flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px; border-radius: 6px; background: #4bb8d4; color: #08222b; font-size: 13px; font-weight: 600; cursor: pointer;">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width: 13px; height: 13px;"><path d="M12 15V3" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /></svg>
+                  Export
+                </span>
+                <span style="display: flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px; border: 1px solid #262b33; border-radius: 6px; background: #14171c; font-size: 13px; color: #b6bcc6; cursor: pointer;">
+                  <span style="display: {{ hideOnMobile }};">Companies House</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 12px; height: 12px;"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg>
+                </span>
+              </div>
+            </div>
+
+            <!-- risk instrument band -->
+            <div style="display: grid; grid-template-columns: {{ bandCols }}; margin-top: 20px; border: 1px solid #262b33; border-radius: 8px; background: #14171c; overflow: hidden;">
+              <div style="display: flex; align-items: center; gap: 16px; padding: 17px 19px; border-right: {{ bandDivider }}; border-bottom: {{ bandDividerH }}; background: #16191f;">
+                <div style="position: relative; width: 74px; height: 74px; flex-shrink: 0;">
+                  <svg viewBox="0 0 100 100" style="width: 74px; height: 74px; transform: rotate(-90deg);">
+                    <circle cx="50" cy="50" r="42" fill="none" stroke="#22272f" stroke-width="10" />
+                    <circle cx="50" cy="50" r="42" fill="none" stroke="#d19a4b" stroke-width="10" stroke-linecap="round" stroke-dasharray="84.5 263.9" />
+                  </svg>
+                  <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;">
+                    <span style="font-family: 'JetBrains Mono', monospace; font-size: 24px; font-weight: 700;">32</span>
+                  </div>
+                </div>
+                <div>
+                  <div style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: 0.14em; text-transform: uppercase; color: #6c7382;">Risk score</div>
+                  <div style="font-size: 19px; font-weight: 600; color: #d19a4b; margin-top: 3px;">Moderate</div>
+                  <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #6c7382; margin-top: 2px;">32 / 100</div>
+                </div>
+              </div>
+              <sc-if value="{{ isDesktop }}" hint-placeholder-val="{{ true }}">
+                <div style="display: grid; grid-template-columns: repeat(5, 1fr);">
+                  <sc-for list="{{ factors }}" as="f" hint-placeholder-count="5">
+                    <div style="padding: 14px 15px; border-right: 1px solid #1e232a; display: flex; flex-direction: column; gap: 8px;">
+                      <div style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; color: #6c7382; line-height: 1.4;">{{ f.label }}</div>
+                      <div style="display: flex; align-items: baseline; gap: 4px;">
+                        <span style="font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 700; color: {{ f.color }};">{{ f.points }}</span>
+                        <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #565d6a;">/{{ f.max }}</span>
+                      </div>
+                      <div style="height: 3px; border-radius: 2px; background: #22272f;">
+                        <div style="height: 3px; border-radius: 2px; width: {{ f.pct }}; background: {{ f.color }};"></div>
+                      </div>
+                      <div style="font-size: 11.5px; line-height: 1.45; color: #8b929e; text-wrap: pretty;">{{ f.detail }}</div>
+                    </div>
+                  </sc-for>
+                </div>
+              </sc-if>
+              <sc-if value="{{ isMobile }}">
+                <div style="padding: 6px 16px 12px;">
+                  <sc-for list="{{ factors }}" as="f" hint-placeholder-count="5">
+                    <div style="padding: 11px 0; border-bottom: 1px solid #1e232a;">
+                      <div style="display: flex; align-items: center; gap: 12px;">
+                        <span style="flex: 1; font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; color: #8b929e;">{{ f.label }}</span>
+                        <span style="width: 52px; height: 3px; border-radius: 2px; background: #22272f; flex-shrink: 0;"><span style="display: block; height: 3px; border-radius: 2px; width: {{ f.pct }}; background: {{ f.color }};"></span></span>
+                        <span style="font-family: 'JetBrains Mono', monospace; font-size: 12.5px; font-weight: 700; width: 42px; text-align: right; color: {{ f.color }};">{{ f.points }}<span style="font-weight: 400; color: #565d6a;">/{{ f.max }}</span></span>
+                      </div>
+                      <div style="font-size: 12px; line-height: 1.45; color: #8b929e; margin-top: 5px; text-wrap: pretty;">{{ f.detail }}</div>
+                    </div>
+                  </sc-for>
+                </div>
+              </sc-if>
+            </div>
+
+            <div style="display: flex; align-items: flex-start; gap: 8px; margin-top: 9px; font-size: 11.5px; line-height: 1.5; color: #565d6a; text-wrap: pretty;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 12px; height: 12px; flex-shrink: 0; margin-top: 2px;"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></svg>
+              <span>Heuristic, not a credit rating. Status, insolvency and charges are read from the register; punctuality is derived by comparing filing dates against statutory deadlines, with the 21-month rule applied to first accounts.</span>
+            </div>
+
+            <!-- tabs -->
+            <div style="display: flex; gap: 3px; margin-top: 20px; border-bottom: 1px solid #1e232a; overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none;">
+              <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="5">
+                <span onClick="{{ t.go }}" style="display: flex; align-items: center; gap: 7px; padding: 9px 14px; border-radius: 6px 6px 0 0; margin-bottom: -1px; white-space: nowrap; cursor: pointer; font-size: 13.5px; font-weight: {{ t.weight }}; color: {{ t.fg }}; background: {{ t.bg }}; border: 1px solid {{ t.border }}; border-bottom-color: {{ t.borderBottom }};">
+                  {{ t.label }}
+                  <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #565d6a;">{{ t.count }}</span>
+                </span>
+              </sc-for>
+            </div>
+          </div>
+
+          <!-- ── loading ── -->
+          <sc-if value="{{ isLoading }}">
+            <div style="padding: {{ gutter }};">
+              <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 16px;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#4bb8d4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="width: 14px; height: 14px; animation: spin 0.9s linear infinite;"><path d="M21 12a9 9 0 1 1-6.219-8.56" /></svg>
+                <span style="font-family: 'JetBrains Mono', monospace; font-size: 11.5px; letter-spacing: 0.06em; color: #8b929e;">Fetching filing history &mdash; <span style="color: #e8eaed;">412</span> of ~1,280 loaded</span>
+              </div>
+              <div style="height: 3px; border-radius: 2px; background: #1b1f26; margin-bottom: 22px;"><div style="height: 3px; border-radius: 2px; width: 32%; background: #4bb8d4;"></div></div>
+              <div style="border: 1px solid #1e232a; border-radius: 8px; background: #12151a; overflow: hidden;">
+                <sc-for list="{{ skeletons }}" as="k" hint-placeholder-count="6">
+                  <div style="display: flex; align-items: center; gap: 16px; padding: 16px; border-bottom: 1px solid #1a1e24; animation: pulse 1.5s ease-in-out infinite;">
+                    <span style="width: 76px; height: 10px; border-radius: 3px; background: #1e232a; flex-shrink: 0;"></span>
+                    <span style="height: 10px; border-radius: 3px; background: #1b1f26; width: {{ k.w }};"></span>
+                    <span style="margin-left: auto; width: 66px; height: 24px; border-radius: 5px; background: #1b1f26; flex-shrink: 0;"></span>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </sc-if>
+
+          <!-- ── overview ── -->
+          <sc-if value="{{ isOverview }}">
+            <div style="display: grid; grid-template-columns: {{ twoCol }}; gap: 18px; padding: {{ gutter }};">
+              <div style="border: 1px solid #1e232a; border-radius: 8px; background: #12151a; overflow: hidden;">
+                <div style="padding: 12px 16px; border-bottom: 1px solid #1e232a; background: #14171c; font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: 0.14em; text-transform: uppercase; color: #8b929e;">Registered particulars</div>
+                <div style="padding: 3px 16px 9px;">
+                  <sc-for list="{{ particulars }}" as="p" hint-placeholder-count="6">
+                    <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 18px; padding: 10px 0; border-bottom: 1px solid #1a1e24; font-size: 13px;">
+                      <span style="color: #8b929e;">{{ p.k }}</span>
+                      <span style="font-family: {{ p.font }}; text-align: right; color: #dfe3e8;">{{ p.v }}</span>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+
+              <div style="border: 1px solid #1e232a; border-radius: 8px; background: #12151a; overflow: hidden;">
+                <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid #1e232a; background: #14171c;">
+                  <span style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: 0.14em; text-transform: uppercase; color: #8b929e;">Charges &middot; 2 outstanding</span>
+                  <span onClick="{{ goCharges }}" style="font-size: 12px; color: #4bb8d4; cursor: pointer;">View all</span>
+                </div>
+                <div style="padding: 3px 16px 9px;">
+                  <sc-for list="{{ charges }}" as="c" hint-placeholder-count="3">
+                    <div style="padding: 11px 0; border-bottom: 1px solid #1a1e24;">
+                      <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+                        <span style="font-size: 13.5px; font-weight: 500;">{{ c.holder }}</span>
+                        <span style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; padding: 2px 7px; border-radius: 4px; white-space: nowrap; color: {{ c.color }}; background: {{ c.bg }};">{{ c.status }}</span>
+                      </div>
+                      <div style="display: flex; align-items: center; gap: 9px; margin-top: 4px; font-size: 12px; color: #8b929e;">
+                        <span style="font-family: 'JetBrains Mono', monospace;">{{ c.created }}</span>
+                        <span style="width: 3px; height: 3px; border-radius: 50%; background: #3a414b;"></span>
+                        <span>{{ c.kind }}</span>
+                      </div>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+
+              <div style="grid-column: {{ spanAll }}; border: 1px solid #1e232a; border-radius: 8px; background: #12151a; overflow: hidden;">
+                <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid #1e232a; background: #14171c;">
+                  <span style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: 0.14em; text-transform: uppercase; color: #8b929e;">Officers &middot; 3 active, 2 resigned</span>
+                  <span onClick="{{ goOfficers }}" style="font-size: 12px; color: #4bb8d4; cursor: pointer;">View all</span>
+                </div>
+                <sc-for list="{{ activeOfficers }}" as="o" hint-placeholder-count="3">
+                  <div onClick="{{ o.open }}" style="display: grid; grid-template-columns: {{ officerCols }}; align-items: center; gap: 16px; padding: 13px 16px; border-bottom: 1px solid #1a1e24; cursor: pointer;">
+                    <div style="display: flex; align-items: center; gap: 11px; min-width: 0;">
+                      <span style="width: 28px; height: 28px; border-radius: 6px; background: #1b1f26; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; color: #8b929e;">{{ o.initials }}</span>
+                      <div style="min-width: 0;">
+                        <div style="font-size: 13.5px; font-weight: 500;">{{ o.name }}</div>
+                        <div style="font-size: 11.5px; color: #8b929e; margin-top: 1px;">{{ o.role }} &middot; appointed {{ o.appointed }}</div>
+                      </div>
+                    </div>
+                    <sc-if value="{{ isDesktop }}" hint-placeholder-val="{{ true }}">
+                      <div style="font-size: 12.5px; color: #8b929e;">{{ o.occupation }}</div>
+                      <div style="font-size: 12.5px; color: #8b929e;">{{ o.other }} other appointments</div>
+                      <div style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; padding: 2px 7px; border-radius: 4px; text-align: center; color: {{ o.stateFg }}; background: {{ o.stateBg }};">{{ o.state }}</div>
+                    </sc-if>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#4a5260" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 14px; height: 14px;"><path d="m9 18 6-6-6-6" /></svg>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </sc-if>
+
+          <!-- ── filings ── -->
+          <sc-if value="{{ isFilings }}">
+            <div style="padding: {{ gutter }}; display: flex; flex-direction: column; gap: 14px;">
+              <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                <div style="display: flex; align-items: center; gap: 10px; flex: 1; min-width: 200px; height: 36px; padding: 0 12px; border: 1px solid #262b33; border-radius: 6px; background: #14171c;">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="#6c7382" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 14px; height: 14px; flex-shrink: 0;"><path d="M3 4.5h18l-6.75 8.25v6l-4.5 2.25v-8.25z" /></svg>
+                  <span style="font-size: 13px; color: #6c7382;">Filter 1,280 filings</span>
+                </div>
+                <div style="display: flex; gap: 4px; padding: 4px; border: 1px solid #1e232a; border-radius: 7px; background: #12151a; overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none; max-width: 100%;">
+                  <sc-for list="{{ filingCats }}" as="c" hint-placeholder-count="5">
+                    <span style="padding: 6px 11px; border-radius: 5px; font-size: 12.5px; font-weight: 500; white-space: nowrap; cursor: pointer; background: {{ c.bg }}; color: {{ c.fg }};">{{ c.label }} <span style="font-family: 'JetBrains Mono', monospace; font-size: 10.5px; opacity: 0.7;">{{ c.n }}</span></span>
+                  </sc-for>
+                </div>
+              </div>
+
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border: 1px solid #2f6b7d; border-radius: 7px; background: rgba(75,184,212,0.07); flex-wrap: wrap;">
+                <div style="display: flex; align-items: center; gap: 11px;">
+                  <span style="width: 16px; height: 16px; border-radius: 4px; background: #4bb8d4; display: grid; place-content: center; flex-shrink: 0;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#08222b" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" style="width: 11px; height: 11px;"><path d="M20 6 9 17l-5-5" /></svg>
+                  </span>
+                  <span style="font-size: 13px; color: #e8eaed;"><span style="font-family: 'JetBrains Mono', monospace; font-weight: 700;">3</span> selected <span style="color: #8b929e;">&middot; 23 pages</span></span>
+                  <span style="font-size: 12.5px; color: #4bb8d4; cursor: pointer;">Select all 892 with documents</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <span style="font-size: 12.5px; color: #8b929e; cursor: pointer;">Clear</span>
+                  <span style="display: flex; align-items: center; gap: 7px; height: 30px; padding: 0 12px; border-radius: 6px; background: #4bb8d4; color: #08222b; font-size: 12.5px; font-weight: 600; cursor: pointer;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width: 12px; height: 12px;"><path d="M12 15V3" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /></svg>
+                    Download ZIP
+                  </span>
+                </div>
+              </div>
+
+              <div style="border: 1px solid #1e232a; border-radius: 8px; background: #12151a; overflow: hidden;">
+                <sc-for list="{{ filings }}" as="f" hint-placeholder-count="8">
+                  <div style="display: grid; grid-template-columns: {{ filingCols }}; align-items: start; gap: 14px; padding: 14px 16px; border-bottom: 1px solid #1a1e24; background: {{ f.rowBg }};">
+                    <span style="width: 16px; height: 16px; border-radius: 4px; display: grid; place-content: center; margin-top: 2px; cursor: pointer; background: {{ f.boxBg }}; border: 1px solid {{ f.boxBorder }};">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="{{ f.tick }}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" style="width: 11px; height: 11px;"><path d="M20 6 9 17l-5-5" /></svg>
+                    </span>
+                    <div style="min-width: 0;">
+                      <div style="display: flex; align-items: center; gap: 9px; flex-wrap: wrap;">
+                        <span style="font-size: 14px; font-weight: 500;">{{ f.title }}</span>
+                        <span style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: 0.08em; text-transform: uppercase; padding: 2px 6px; border-radius: 4px; background: #1b1f26; color: #8b929e;">{{ f.doc }}</span>
+                        <sc-if value="{{ f.flag }}">
+                          <span style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: 0.08em; text-transform: uppercase; padding: 2px 6px; border-radius: 4px; background: rgba(209,154,75,0.12); color: #d19a4b;">{{ f.flag }}</span>
+                        </sc-if>
+                      </div>
+                      <div style="font-size: 12.5px; color: #8b929e; margin-top: 3px; line-height: 1.45; text-wrap: pretty;">{{ f.sub }}</div>
+                      <sc-if value="{{ isMobile }}">
+                        <div style="display: flex; align-items: center; gap: 10px; margin-top: 7px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #6c7382;">
+                          <span>{{ f.date }}</span>
+                          <span style="width: 3px; height: 3px; border-radius: 50%; background: #3a414b;"></span>
+                          <span>{{ f.cat }}</span>
+                          <span style="margin-left: auto; color: #4bb8d4;">PDF &middot; {{ f.pages }}pp</span>
+                        </div>
+                      </sc-if>
+                    </div>
+                    <sc-if value="{{ isDesktop }}" hint-placeholder-val="{{ true }}">
+                      <div>
+                        <div style="font-family: 'JetBrains Mono', monospace; font-size: 12.5px; color: #dfe3e8;">{{ f.date }}</div>
+                        <div style="font-size: 11.5px; color: #6c7382; margin-top: 2px;">{{ f.cat }}</div>
+                      </div>
+                      <div style="display: flex; align-items: center; justify-content: flex-end; gap: 10px;">
+                        <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #565d6a;">{{ f.pages }}pp</span>
+                        <span style="display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border: 1px solid #262b33; border-radius: 6px; background: #14171c; font-size: 12px; color: #4bb8d4; cursor: pointer;">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 12px; height: 12px;"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /></svg>
+                          PDF
+                        </span>
+                      </div>
+                    </sc-if>
+                  </div>
+                </sc-for>
+                <div style="padding: 13px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+                  <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #565d6a;">8 of 1,280 &middot; all pages cached</span>
+                  <span style="font-size: 12.5px; color: #4bb8d4; cursor: pointer;">Load more</span>
+                </div>
+              </div>
+            </div>
+          </sc-if>
+
+          <!-- ── charges ── -->
+          <sc-if value="{{ isCharges }}">
+            <div style="padding: {{ gutter }}; display: flex; flex-direction: column; gap: 14px;">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+                <div style="display: flex; gap: 4px; padding: 4px; border: 1px solid #1e232a; border-radius: 7px; background: #12151a;">
+                  <span style="padding: 6px 12px; border-radius: 5px; background: #262b33; font-size: 12.5px; font-weight: 500;">All <span style="font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: #8b929e;">3</span></span>
+                  <span style="padding: 6px 12px; border-radius: 5px; font-size: 12.5px; color: #8b929e;">Outstanding <span style="font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: #565d6a;">2</span></span>
+                  <span style="padding: 6px 12px; border-radius: 5px; font-size: 12.5px; color: #8b929e;">Satisfied <span style="font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: #565d6a;">1</span></span>
+                </div>
+                <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #565d6a;">Documents matched by charge code, not date</span>
+              </div>
+
+              <sc-for list="{{ charges }}" as="c" hint-placeholder-count="3">
+                <div style="border: 1px solid #1e232a; border-radius: 8px; background: #12151a; overflow: hidden;">
+                  <div style="display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 16px; border-bottom: 1px solid #1e232a; background: #14171c; flex-wrap: wrap;">
+                    <div style="display: flex; align-items: center; gap: 11px; min-width: 0;">
+                      <span style="font-size: 15px; font-weight: 600;">{{ c.holder }}</span>
+                      <span style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; padding: 3px 8px; border-radius: 4px; white-space: nowrap; color: {{ c.color }}; background: {{ c.bg }};">{{ c.status }}</span>
+                    </div>
+                    <span style="display: flex; align-items: center; gap: 7px; height: 30px; padding: 0 12px; border: 1px solid #262b33; border-radius: 6px; background: #16191f; font-size: 12.5px; color: #4bb8d4; cursor: pointer; white-space: nowrap;">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 12px; height: 12px;"><path d="M12 15V3" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /></svg>
+                      {{ c.doc }} &middot; {{ c.pages }}pp
+                    </span>
+                  </div>
+                  <div style="display: grid; grid-template-columns: {{ chargeCols }}; gap: 0;">
+                    <div style="padding: 14px 16px; border-right: {{ bandDivider }}; border-bottom: {{ bandDividerH }};">
+                      <sc-for list="{{ c.rows }}" as="r" hint-placeholder-count="4">
+                        <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 7px 0; font-size: 13px;">
+                          <span style="color: #8b929e;">{{ r.k }}</span>
+                          <span style="font-family: 'JetBrains Mono', monospace; color: #dfe3e8; text-align: right;">{{ r.v }}</span>
+                        </div>
+                      </sc-for>
+                    </div>
+                    <div style="padding: 14px 16px;">
+                      <div style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: 0.14em; text-transform: uppercase; color: #6c7382; margin-bottom: 7px;">Particulars</div>
+                      <div style="font-size: 13px; line-height: 1.55; color: #b6bcc6; text-wrap: pretty;">{{ c.particulars }}</div>
+                    </div>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+
+          <!-- ── officers ── -->
+          <sc-if value="{{ isOfficers }}">
+            <div style="padding: {{ gutter }}; display: flex; flex-direction: column; gap: 14px;">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+                <div style="display: flex; gap: 4px; padding: 4px; border: 1px solid #1e232a; border-radius: 7px; background: #12151a;">
+                  <span style="padding: 6px 12px; border-radius: 5px; background: #262b33; font-size: 12.5px; font-weight: 500;">All <span style="font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: #8b929e;">5</span></span>
+                  <span style="padding: 6px 12px; border-radius: 5px; font-size: 12.5px; color: #8b929e;">Active <span style="font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: #565d6a;">3</span></span>
+                  <span style="padding: 6px 12px; border-radius: 5px; font-size: 12.5px; color: #8b929e;">Resigned <span style="font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: #565d6a;">2</span></span>
+                </div>
+                <span onClick="{{ goNetwork }}" style="display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: #4bb8d4; cursor: pointer;">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 13px; height: 13px;"><rect width="6" height="6" x="16" y="16" rx="1" /><rect width="6" height="6" x="2" y="16" rx="1" /><rect width="6" height="6" x="9" y="2" rx="1" /><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3" /><path d="M12 12V8" /></svg>
+                  See these officers as a network
+                </span>
+              </div>
+
+              <div style="display: grid; grid-template-columns: {{ officerCardCols }}; gap: 12px;">
+                <sc-for list="{{ officers }}" as="o" hint-placeholder-count="5">
+                  <div onClick="{{ o.open }}" style="border: 1px solid #1e232a; border-radius: 8px; background: #12151a; padding: 15px 16px; cursor: pointer; display: flex; flex-direction: column; gap: 12px;">
+                    <div style="display: flex; align-items: flex-start; gap: 12px;">
+                      <span style="width: 34px; height: 34px; border-radius: 7px; background: #1b1f26; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; color: #8b929e;">{{ o.initials }}</span>
+                      <div style="flex: 1; min-width: 0;">
+                        <div style="font-size: 14.5px; font-weight: 600; line-height: 1.3;">{{ o.name }}</div>
+                        <div style="font-size: 12.5px; color: #8b929e; margin-top: 2px;">{{ o.role }}</div>
+                      </div>
+                      <span style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; padding: 2px 7px; border-radius: 4px; white-space: nowrap; color: {{ o.stateFg }}; background: {{ o.stateBg }};">{{ o.state }}</span>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; padding-top: 11px; border-top: 1px solid #1a1e24;">
+                      <div><div style="font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: #565d6a;">Appointed</div><div style="font-family: 'JetBrains Mono', monospace; font-size: 12.5px; margin-top: 2px;">{{ o.appointed }}</div></div>
+                      <div><div style="font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: #565d6a;">Resigned</div><div style="font-family: 'JetBrains Mono', monospace; font-size: 12.5px; margin-top: 2px;">{{ o.resigned }}</div></div>
+                      <div><div style="font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: #565d6a;">Occupation</div><div style="font-size: 12.5px; margin-top: 2px;">{{ o.occupation }}</div></div>
+                      <div><div style="font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: #565d6a;">Born</div><div style="font-family: 'JetBrains Mono', monospace; font-size: 12.5px; margin-top: 2px;">{{ o.born }}</div></div>
+                    </div>
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 10px; border-top: 1px solid #1a1e24;">
+                      <span style="font-size: 12.5px; color: #8b929e;">{{ o.nationality }} &middot; resident {{ o.residence }}</span>
+                      <span style="display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: #4bb8d4;">
+                        {{ o.other }} other
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 12px; height: 12px;"><path d="m9 18 6-6-6-6" /></svg>
+                      </span>
+                    </div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </sc-if>
+
+          <!-- ── ownership ── -->
+          <sc-if value="{{ isOwnership }}">
+            <div style="padding: {{ gutter }}; display: flex; flex-direction: column; gap: 14px;">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+                <p style="margin: 0; font-size: 13px; color: #8b929e; max-width: 620px; text-wrap: pretty;">Persons with significant control &mdash; who actually owns and controls the company, as notified to the register. Percentages are declared in bands, not exact figures.</p>
+                <div style="display: flex; gap: 4px; padding: 4px; border: 1px solid #1e232a; border-radius: 7px; background: #12151a;">
+                  <span style="padding: 6px 12px; border-radius: 5px; background: #262b33; font-size: 12.5px; font-weight: 500;">All <span style="font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: #8b929e;">3</span></span>
+                  <span style="padding: 6px 12px; border-radius: 5px; font-size: 12.5px; color: #8b929e;">Active <span style="font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: #565d6a;">2</span></span>
+                  <span style="padding: 6px 12px; border-radius: 5px; font-size: 12.5px; color: #8b929e;">Ceased <span style="font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: #565d6a;">1</span></span>
+                </div>
+              </div>
+
+              <sc-for list="{{ pscs }}" as="p" hint-placeholder-count="3">
+                <div style="border: 1px solid #1e232a; border-radius: 8px; background: #12151a; overflow: hidden;">
+                  <div style="display: flex; align-items: {{ pscHeadAlign }}; gap: 12px; padding: 14px 16px; border-bottom: 1px solid #1e232a; background: #14171c; flex-wrap: wrap;">
+                    <span style="width: 34px; height: 34px; border-radius: {{ p.avatarRadius }}; background: #1b1f26; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; color: #b6bcc6;">{{ p.initials }}</span>
+                    <div style="flex: 1; min-width: 0;">
+                      <div style="display: flex; align-items: center; gap: 9px; flex-wrap: wrap;">
+                        <span style="font-size: 15px; font-weight: 600;">{{ p.name }}</span>
+                        <span style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; padding: 2px 7px; border-radius: 4px; background: #1b1f26; color: #8b929e; white-space: nowrap;">{{ p.kind }}</span>
+                        <span style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; padding: 2px 7px; border-radius: 4px; white-space: nowrap; color: {{ p.stateFg }}; background: {{ p.stateBg }};">{{ p.state }}</span>
+                      </div>
+                      <div style="font-size: 12.5px; color: #8b929e; margin-top: 3px;">{{ p.meta }}</div>
+                    </div>
+                    <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #6c7382; white-space: nowrap; width: {{ pscDateWidth }}; text-align: {{ pscDateAlign }};">{{ p.dateLabel }}</span>
+                  </div>
+
+                  <div style="display: grid; grid-template-columns: {{ pscCols }};">
+                    <div style="padding: 14px 16px; border-right: {{ bandDivider }}; border-bottom: {{ bandDividerH }};">
+                      <div style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: 0.14em; text-transform: uppercase; color: #6c7382; margin-bottom: 10px;">Nature of control</div>
+                      <sc-for list="{{ p.natures }}" as="n" hint-placeholder-count="3">
+                        <div style="display: flex; align-items: center; gap: 12px; padding: 8px 0;">
+                          <span style="flex: 1; min-width: 0; font-size: 13px; color: #dfe3e8;">{{ n.label }}</span>
+                          <span style="width: 74px; height: 5px; border-radius: 3px; background: #22272f; flex-shrink: 0;"><span style="display: block; height: 5px; border-radius: 3px; width: {{ n.pct }}; background: {{ n.color }};"></span></span>
+                          <span style="font-family: 'JetBrains Mono', monospace; font-size: 11.5px; font-weight: 500; width: 62px; text-align: right; flex-shrink: 0; color: {{ n.color }};">{{ n.bandLabel }}</span>
+                        </div>
+                      </sc-for>
+                    </div>
+
+                    <div style="padding: 14px 16px;">
+                      <sc-if value="{{ p.identification }}">
+                        <div style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: 0.14em; text-transform: uppercase; color: #6c7382; margin-bottom: 7px;">Identification</div>
+                        <sc-for list="{{ p.identification }}" as="i" hint-placeholder-count="4">
+                          <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 6px 0; font-size: 12.5px;">
+                            <span style="color: #8b929e;">{{ i.k }}</span>
+                            <span style="font-family: 'JetBrains Mono', monospace; color: #dfe3e8; text-align: right;">{{ i.v }}</span>
+                          </div>
+                        </sc-for>
+                      </sc-if>
+                      <sc-if value="{{ p.isIndividual }}">
+                        <div style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: 0.14em; text-transform: uppercase; color: #6c7382; margin-bottom: 7px;">Also an officer</div>
+                        <div onClick="{{ goOfficerProfile }}" style="display: flex; align-items: center; gap: 10px; padding: 9px 11px; border: 1px solid #262b33; border-radius: 6px; background: #16191f; cursor: pointer;">
+                          <span style="width: 24px; height: 24px; border-radius: 5px; background: #1b1f26; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700; color: #8b929e;">{{ p.initials }}</span>
+                          <span style="flex: 1; min-width: 0; font-size: 12.5px;">{{ p.officerLine }}</span>
+                          <svg viewBox="0 0 24 24" fill="none" stroke="#4a5260" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 13px; height: 13px; flex-shrink: 0;"><path d="m9 18 6-6-6-6" /></svg>
+                        </div>
+                      </sc-if>
+                    </div>
+                  </div>
+                </div>
+              </sc-for>
+
+              <div style="border: 1px solid #1e232a; border-radius: 8px; background: #12151a; overflow: hidden;">
+                <div style="padding: 12px 16px; border-bottom: 1px solid #1e232a; background: #14171c; font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: 0.14em; text-transform: uppercase; color: #8b929e;">Register statements</div>
+                <div style="padding: 3px 16px 9px;">
+                  <sc-for list="{{ pscStatements }}" as="t" hint-placeholder-count="2">
+                    <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 18px; padding: 10px 0; border-bottom: 1px solid #1a1e24; font-size: 13px;">
+                      <span style="color: #8b929e;">{{ t.k }}</span>
+                      <span style="text-align: right; color: #dfe3e8;">{{ t.v }}</span>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+            </div>
+          </sc-if>
+
+          <!-- ── network ── -->
+          <sc-if value="{{ isNetwork }}">
+            <div style="padding: {{ gutter }}; display: flex; flex-direction: column; gap: 14px;">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+                <p style="margin: 0; font-size: 13px; color: #8b929e; max-width: 560px; text-wrap: pretty;">{{ networkIntro }}</p>
+                <span style="font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: 0.06em; color: #565d6a; white-space: nowrap;">5 officers &middot; 24 requests</span>
+              </div>
+
+              <sc-if value="{{ isMobile }}">
+                <div style="border: 1px solid #1e232a; border-radius: 8px; background: #12151a; overflow: hidden;">
+                  <sc-for list="{{ officerGroups }}" as="g" hint-placeholder-count="5">
+                    <div style="border-bottom: 1px solid #1a1e24;">
+                      <div style="display: flex; align-items: center; gap: 11px; padding: 12px 14px; background: #14171c;">
+                        <span style="width: 28px; height: 28px; border-radius: 50%; background: #1b1f26; border: 2px solid #8b929e; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700; color: #b6bcc6;">{{ g.initials }}</span>
+                        <div style="flex: 1; min-width: 0;">
+                          <div style="font-size: 13.5px; font-weight: 500;">{{ g.name }}</div>
+                          <div style="font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase; color: #6c7382; margin-top: 2px;">{{ g.role }} &middot; {{ g.count }}</div>
+                        </div>
+                      </div>
+                      <sc-for list="{{ g.companies }}" as="c" hint-placeholder-count="2">
+                        <div style="display: flex; align-items: center; gap: 11px; padding: 11px 14px 11px 26px; border-top: 1px solid #1a1e24;">
+                          <span style="width: 6px; height: 6px; border-radius: 50%; background: {{ c.scoreColor }}; flex-shrink: 0;"></span>
+                          <span style="flex: 1; min-width: 0; font-size: 13px; color: #dfe3e8;">{{ c.name }}</span>
+                          <span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700; color: {{ c.scoreColor }}; flex-shrink: 0;">{{ c.score }}</span>
+                          <svg viewBox="0 0 24 24" fill="none" stroke="#4a5260" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 13px; height: 13px; flex-shrink: 0;"><path d="m9 18 6-6-6-6" /></svg>
+                        </div>
+                      </sc-for>
+                      <sc-if value="{{ g.none }}">
+                        <div style="padding: 11px 14px 11px 26px; border-top: 1px solid #1a1e24; font-size: 12.5px; color: #6c7382;">No other appointments</div>
+                      </sc-if>
+                    </div>
+                  </sc-for>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ isDesktop }}" hint-placeholder-val="{{ true }}">
+              <div style="position: relative; height: {{ graphHeight }}; border: 1px solid #1e232a; border-radius: 8px; background: #101317; background-image: radial-gradient(#1a1e24 1px, transparent 1px); background-size: 22px 22px; overflow: hidden;">
+                <svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position: absolute; inset: 0; width: 100%; height: 100%;">
+                  <sc-for list="{{ edges }}" as="e" hint-placeholder-count="10">
+                    <line x1="{{ e.x1 }}" y1="{{ e.y1 }}" x2="{{ e.x2 }}" y2="{{ e.y2 }}" stroke="{{ e.stroke }}" stroke-width="{{ e.width }}" vector-effect="non-scaling-stroke" />
+                  </sc-for>
+                </svg>
+                <sc-for list="{{ nodes }}" as="n" hint-placeholder-count="12">
+                  <div style="position: absolute; left: {{ n.left }}; top: {{ n.top }}; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 6px; width: {{ nodeWidth }};">
+                    <span style="width: {{ n.size }}; height: {{ n.size }}; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: {{ n.bg }}; border: 2px solid {{ n.ring }}; font-family: 'JetBrains Mono', monospace; font-size: {{ n.labelSize }}; font-weight: 700; color: {{ n.fg }};">{{ n.badge }}</span>
+                    <span style="font-size: 10.5px; line-height: 1.3; text-align: center; color: {{ n.textColor }}; text-wrap: pretty;">{{ n.label }}</span>
+                  </div>
+                </sc-for>
+              </div>
+              </sc-if>
+
+              <sc-if value="{{ isDesktop }}" hint-placeholder-val="{{ true }}">
+              <div style="display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 10px 14px; border: 1px solid #1e232a; border-radius: 7px; background: #12151a;">
+                <span style="display: flex; align-items: center; gap: 7px; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; color: #8b929e;"><span style="width: 9px; height: 9px; border-radius: 50%; background: #4bb8d4; flex-shrink: 0;"></span>This company</span>
+                <span style="display: flex; align-items: center; gap: 7px; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; color: #8b929e;"><span style="width: 9px; height: 9px; border-radius: 50%; background: #1b1f26; border: 2px solid #8b929e; flex-shrink: 0;"></span>Officer</span>
+                <span style="display: flex; align-items: center; gap: 7px; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; color: #8b929e;"><span style="width: 9px; height: 9px; border-radius: 50%; background: #1b1f26; border: 2px solid #d4614b; flex-shrink: 0;"></span>High risk</span>
+                <span style="display: flex; align-items: center; gap: 7px; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; color: #8b929e;"><span style="width: 16px; height: 2px; background: rgba(212,97,75,0.6); flex-shrink: 0;"></span>High-risk path</span>
+              </div>
+              </sc-if>
+
+              <div style="border: 1px solid #1e232a; border-radius: 8px; background: #12151a; overflow: hidden;">
+                <div style="padding: 12px 16px; border-bottom: 1px solid #1e232a; background: #14171c; font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: 0.14em; text-transform: uppercase; color: #8b929e;">Linked companies &middot; 6</div>
+                <sc-for list="{{ linked }}" as="l" hint-placeholder-count="6">
+                  <div style="display: grid; grid-template-columns: {{ linkedCols }}; align-items: center; gap: 14px; padding: 13px 16px; border-bottom: 1px solid #1a1e24; cursor: pointer;">
+                    <div style="min-width: 0;">
+                      <div style="font-size: 13.5px; font-weight: 500;">{{ l.name }}</div>
+                      <div style="font-size: 12px; color: #8b929e; margin-top: 3px;">via {{ l.via }}</div>
+                    </div>
+                    <sc-if value="{{ isDesktop }}" hint-placeholder-val="{{ true }}">
+                      <span style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; padding: 2px 7px; border-radius: 4px; text-align: center; color: {{ l.statusFg }}; background: {{ l.statusBg }};">{{ l.status }}</span>
+                      <div style="display: flex; align-items: center; gap: 9px;">
+                        <span style="width: 40px; height: 4px; border-radius: 2px; background: #22272f; flex-shrink: 0;"><span style="display: block; height: 4px; border-radius: 2px; width: {{ l.scorePct }}; background: {{ l.scoreColor }};"></span></span>
+                        <span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700; color: {{ l.scoreColor }};">{{ l.score }}</span>
+                      </div>
+                    </sc-if>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#4a5260" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 14px; height: 14px;"><path d="m9 18 6-6-6-6" /></svg>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </sc-if>
+        </sc-if>
+
+        <!-- ═══════════ OFFICER PROFILE ═══════════ -->
+        <sc-if value="{{ isOfficerProfile }}">
+          <div style="padding: {{ gutter }};">
+            <div style="display: flex; align-items: flex-start; gap: 16px; flex-wrap: wrap;">
+              <span style="width: 52px; height: 52px; border-radius: 10px; background: #1b1f26; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-family: 'JetBrains Mono', monospace; font-size: 17px; font-weight: 700; color: #b6bcc6;">EH</span>
+              <div style="flex: 1; min-width: 0;">
+                <h1 style="margin: 0; font-size: {{ h1Size }}; font-weight: 600; line-height: 1.15; letter-spacing: -0.02em;">Eleanor Jane Hargreaves</h1>
+                <div style="display: flex; align-items: center; gap: 12px; margin-top: 8px; font-size: 13px; color: #8b929e; flex-wrap: wrap;">
+                  <span>Born <span style="font-family: 'JetBrains Mono', monospace; color: #c3c8d0;">Aug 1974</span></span>
+                  <span style="width: 3px; height: 3px; border-radius: 50%; background: #3a414b;"></span>
+                  <span>British, resident England</span>
+                  <span style="width: 3px; height: 3px; border-radius: 50%; background: #3a414b;"></span>
+                  <span>Company director</span>
+                </div>
+              </div>
+              <div style="display: flex; gap: 8px;">
+                <span style="display: flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px; border: 1px solid #262b33; border-radius: 6px; background: #14171c; font-size: 13px; color: #b6bcc6; cursor: pointer;">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 13px; height: 13px;"><rect width="6" height="6" x="16" y="16" rx="1" /><rect width="6" height="6" x="2" y="16" rx="1" /><rect width="6" height="6" x="9" y="2" rx="1" /><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3" /><path d="M12 12V8" /></svg>
+                  Network
+                </span>
+              </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: {{ profileStatCols }}; gap: 12px; margin-top: 20px;">
+              <sc-for list="{{ profileStats }}" as="p" hint-placeholder-count="4">
+                <div style="border: 1px solid #1e232a; border-radius: 8px; background: #12151a; padding: 13px 15px;">
+                  <div style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: 0.12em; text-transform: uppercase; color: #6c7382;">{{ p.k }}</div>
+                  <div style="display: flex; align-items: baseline; gap: 7px; margin-top: 5px;">
+                    <span style="font-family: 'JetBrains Mono', monospace; font-size: 21px; font-weight: 700; color: {{ p.color }};">{{ p.v }}</span>
+                    <span style="font-size: 12px; color: #8b929e;">{{ p.note }}</span>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+
+            <div style="margin-top: 18px; border: 1px solid #1e232a; border-radius: 8px; background: #12151a; overflow: hidden;">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid #1e232a; background: #14171c;">
+                <span style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: 0.14em; text-transform: uppercase; color: #8b929e;">Appointments &middot; 5</span>
+                <span style="font-size: 12px; color: #4bb8d4; cursor: pointer;">Sort by risk</span>
+              </div>
+              <sc-for list="{{ appointments }}" as="a" hint-placeholder-count="5">
+                <div style="display: grid; grid-template-columns: {{ apptCols }}; align-items: center; gap: 14px; padding: 14px 16px; border-bottom: 1px solid #1a1e24; cursor: pointer;">
+                  <div style="min-width: 0;">
+                    <div style="display: flex; align-items: center; gap: 9px; flex-wrap: wrap;">
+                      <span style="font-size: 14px; font-weight: 500;">{{ a.company }}</span>
+                      <sc-if value="{{ a.isThis }}">
+                        <span style="font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; padding: 2px 6px; border-radius: 4px; background: rgba(75,184,212,0.12); color: #4bb8d4;">Current view</span>
+                      </sc-if>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 9px; margin-top: 4px; font-size: 12px; color: #8b929e;">
+                      <span style="font-family: 'JetBrains Mono', monospace;">{{ a.number }}</span>
+                      <span style="width: 3px; height: 3px; border-radius: 50%; background: #3a414b;"></span>
+                      <span>{{ a.role }}</span>
+                    </div>
+                  </div>
+                  <sc-if value="{{ isDesktop }}" hint-placeholder-val="{{ true }}">
+                    <div>
+                      <div style="font-family: 'JetBrains Mono', monospace; font-size: 12.5px; color: #dfe3e8;">{{ a.appointed }}</div>
+                      <div style="font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: #6c7382; margin-top: 2px;">{{ a.resignedLabel }}</div>
+                    </div>
+                    <span style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; padding: 2px 7px; border-radius: 4px; text-align: center; color: {{ a.stateFg }}; background: {{ a.stateBg }};">{{ a.state }}</span>
+                    <div style="display: flex; align-items: center; gap: 9px;">
+                      <span style="width: 40px; height: 4px; border-radius: 2px; background: #22272f; flex-shrink: 0;"><span style="display: block; height: 4px; border-radius: 2px; width: {{ a.scorePct }}; background: {{ a.scoreColor }};"></span></span>
+                      <span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700; color: {{ a.scoreColor }};">{{ a.score }}</span>
+                    </div>
+                  </sc-if>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="#4a5260" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 14px; height: 14px;"><path d="m9 18 6-6-6-6" /></svg>
+                </div>
+              </sc-for>
+            </div>
+
+            <div style="margin-top: 18px; border: 1px solid #1e232a; border-radius: 8px; background: #12151a; overflow: hidden;">
+              <div style="padding: 12px 16px; border-bottom: 1px solid #1e232a; background: #14171c;">
+                <div style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: 0.14em; text-transform: uppercase; color: #8b929e;">Documents naming this officer &middot; 4</div>
+                <div style="font-size: 12px; color: #6c7382; margin-top: 4px;">Matched from the cached filing history of Northgate Millworks by surname and forename.</div>
+              </div>
+              <sc-for list="{{ officerDocs }}" as="d" hint-placeholder-count="4">
+                <div style="display: flex; align-items: center; gap: 14px; padding: 13px 16px; border-bottom: 1px solid #1a1e24; flex-wrap: wrap;">
+                  <span style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: 0.08em; text-transform: uppercase; padding: 3px 7px; border-radius: 4px; background: #1b1f26; color: #8b929e; flex-shrink: 0;">{{ d.doc }}</span>
+                  <div style="flex: 1; min-width: 140px;">
+                    <div style="font-size: 13.5px; font-weight: 500;">{{ d.title }}</div>
+                    <div style="font-size: 12px; color: #8b929e; margin-top: 2px;">{{ d.sub }}</div>
+                  </div>
+                  <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #8b929e;">{{ d.date }}</span>
+                  <span style="display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border: 1px solid #262b33; border-radius: 6px; background: #14171c; font-size: 12px; color: #4bb8d4; cursor: pointer;">PDF</span>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </sc-if>
+
+        <!-- ═══════════ BULK — ADD ═══════════ -->
+        <sc-if value="{{ isBulkAdd }}">
+          <div style="padding: {{ gutter }}; display: flex; flex-direction: column; gap: 18px;">
+            <div>
+              <h1 style="margin: 0 0 4px; font-size: 22px; font-weight: 600; letter-spacing: -0.015em;">New screening list</h1>
+              <p style="margin: 0; font-size: 13.5px; color: #8b929e; text-wrap: pretty;">Paste, drop or search. Every line is resolved to a real company before anything runs.</p>
+            </div>
+
+            <div style="display: grid; grid-template-columns: {{ bulkAddCols }}; gap: 14px;">
+              <div style="border: 1px dashed #2f6b7d; border-radius: 8px; background: rgba(75,184,212,0.04); padding: 18px 18px 14px; display: flex; flex-direction: column; gap: 12px;">
+                <div style="display: flex; align-items: center; gap: 9px;">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="#4bb8d4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 15px; height: 15px;"><path d="M3 5h.01" /><path d="M3 12h.01" /><path d="M3 19h.01" /><path d="M8 5h13" /><path d="M8 12h13" /><path d="M8 19h13" /></svg>
+                  <span style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: 0.14em; text-transform: uppercase; color: #4bb8d4;">Paste a list</span>
+                </div>
+                <div style="font-family: 'JetBrains Mono', monospace; font-size: 12.5px; line-height: 1.85; color: #b6bcc6; min-height: 108px;">
+                  <div>Northgate Millworks</div>
+                  <div>08472913</div>
+                  <div>Ashcombe Logistics Ltd</div>
+                  <div>Pellow &amp; Sons Holdings</div>
+                  <div style="color: #565d6a;">11204486<span style="display: inline-block; width: 1px; height: 14px; background: #4bb8d4; vertical-align: -2px; margin-left: 2px; animation: pulse 1.1s ease-in-out infinite;"></span></div>
+                </div>
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 11px; border-top: 1px solid #1e232a; flex-wrap: wrap;">
+                  <span style="font-size: 12px; color: #6c7382;">Names, numbers, commas, tabs or newlines &mdash; all fine.</span>
+                  <span style="display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: #4bb8d4; cursor: pointer;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 13px; height: 13px;"><path d="M12 15V3" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /></svg>
+                    or drop a CSV
+                  </span>
+                </div>
+              </div>
+
+              <div style="border: 1px solid #1e232a; border-radius: 8px; background: #12151a; padding: 18px; display: flex; flex-direction: column; gap: 12px;">
+                <div style="display: flex; align-items: center; gap: 9px;">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="#8b929e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 15px; height: 15px;"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></svg>
+                  <span style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: 0.14em; text-transform: uppercase; color: #8b929e;">Or add one at a time</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 12px; border: 1px solid #262b33; border-radius: 6px; background: #14171c;">
+                  <span style="font-size: 13px; color: #e8eaed;">ashcombe</span>
+                  <span style="width: 1px; height: 15px; background: #4bb8d4; animation: pulse 1.1s ease-in-out infinite;"></span>
+                </div>
+                <div style="border: 1px solid #262b33; border-radius: 6px; background: #16191f; overflow: hidden;">
+                  <sc-for list="{{ typeahead }}" as="t" hint-placeholder-count="3">
+                    <div style="display: flex; align-items: center; gap: 11px; padding: 10px 12px; border-bottom: 1px solid #1a1e24; cursor: pointer; background: {{ t.bg }};">
+                      <span style="width: 15px; height: 15px; border-radius: 4px; border: 1px solid #3a414b; display: grid; place-content: center; flex-shrink: 0;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="#4bb8d4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="width: 10px; height: 10px;"><path d="M5 12h14" /><path d="M12 5v14" /></svg>
+                      </span>
+                      <div style="flex: 1; min-width: 0;">
+                        <div style="font-size: 13px; font-weight: 500;">{{ t.name }}</div>
+                        <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8b929e; margin-top: 2px;">{{ t.number }} &middot; {{ t.place }}</div>
+                      </div>
+                      <span style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; padding: 2px 7px; border-radius: 4px; color: {{ t.statusFg }}; background: {{ t.statusBg }};">{{ t.status }}</span>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+            </div>
+
+            <!-- resolution table -->
+            <div style="border: 1px solid #1e232a; border-radius: 8px; background: #12151a; overflow: hidden;">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid #1e232a; background: #14171c; flex-wrap: wrap;">
+                <span style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: 0.14em; text-transform: uppercase; color: #8b929e;">Your list &middot; 5 lines</span>
+                <div style="display: flex; align-items: center; gap: 14px;">
+                  <span style="display: flex; align-items: center; gap: 6px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #57b98a;"><span style="width: 7px; height: 7px; border-radius: 50%; background: #57b98a;"></span>3 matched</span>
+                  <span style="display: flex; align-items: center; gap: 6px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #d19a4b;"><span style="width: 7px; height: 7px; border-radius: 50%; background: #d19a4b;"></span>1 ambiguous</span>
+                  <span style="display: flex; align-items: center; gap: 6px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #d4614b;"><span style="width: 7px; height: 7px; border-radius: 50%; background: #d4614b;"></span>1 not found</span>
+                </div>
+              </div>
+              <sc-for list="{{ bulkRows }}" as="b" hint-placeholder-count="5">
+                <div style="border-bottom: 1px solid #1a1e24; background: {{ b.rowBg }};">
+                  <div style="display: grid; grid-template-columns: {{ bulkCols }}; align-items: center; gap: 14px; padding: 13px 16px;">
+                    <span style="font-family: 'JetBrains Mono', monospace; font-size: 12.5px; color: #6c7382; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ b.input }}</span>
+                    <sc-if value="{{ isDesktop }}" hint-placeholder-val="{{ true }}">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="#3a414b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 13px; height: 13px;"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>
+                    </sc-if>
+                    <div style="min-width: 0;">
+                      <div style="display: flex; align-items: center; gap: 9px; flex-wrap: wrap;">
+                        <span style="font-size: 13.5px; font-weight: 500; color: {{ b.nameColor }};">{{ b.matched }}</span>
+                        <span style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; padding: 2px 7px; border-radius: 4px; white-space: nowrap; color: {{ b.stateFg }}; background: {{ b.stateBg }};">{{ b.state }}</span>
+                      </div>
+                      <div style="font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: #8b929e; margin-top: 3px;">{{ b.detail }}</div>
+                    </div>
+                    <span style="font-size: 12.5px; color: {{ b.actionColor }}; cursor: pointer; text-align: right; white-space: nowrap;">{{ b.action }}</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#4a5260" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 13px; height: 13px; cursor: pointer;"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
+                  </div>
+                  <sc-if value="{{ b.alternates }}">
+                    <div style="padding: 0 16px 13px 16px;">
+                      <div style="border: 1px solid #262b33; border-radius: 6px; background: #16191f; overflow: hidden;">
+                        <div style="padding: 9px 12px; border-bottom: 1px solid #1e232a; font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: 0.12em; text-transform: uppercase; color: #d19a4b;">Pick the right one</div>
+                        <sc-for list="{{ b.alternates }}" as="alt" hint-placeholder-count="3">
+                          <div style="display: flex; align-items: center; gap: 11px; padding: 10px 12px; border-bottom: 1px solid #1a1e24; cursor: pointer;">
+                            <span style="width: 14px; height: 14px; border-radius: 50%; border: 1px solid {{ alt.dot }}; display: grid; place-content: center; flex-shrink: 0;"><span style="width: 6px; height: 6px; border-radius: 50%; background: {{ alt.fill }};"></span></span>
+                            <div style="flex: 1; min-width: 0;">
+                              <div style="font-size: 13px;">{{ alt.name }}</div>
+                              <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8b929e; margin-top: 2px;">{{ alt.number }} &middot; {{ alt.place }} &middot; inc. {{ alt.inc }}</div>
+                            </div>
+                            <span style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; padding: 2px 7px; border-radius: 4px; color: {{ alt.statusFg }}; background: {{ alt.statusBg }};">{{ alt.status }}</span>
+                          </div>
+                        </sc-for>
+                      </div>
+                    </div>
+                  </sc-if>
+                </div>
+              </sc-for>
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; flex-wrap: wrap;">
+                <span style="font-size: 12.5px; color: #8b929e;">Unresolved lines are skipped, not guessed.</span>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                  <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #6c7382;">4 ready &middot; ~16 requests</span>
+                  <span onClick="{{ goBulkResults }}" style="display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 15px; border-radius: 6px; background: #4bb8d4; color: #08222b; font-size: 13px; font-weight: 600; cursor: pointer;">
+                    Screen 4 companies
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="width: 13px; height: 13px;"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </sc-if>
+
+        <!-- ═══════════ BULK — RESULTS ═══════════ -->
+        <sc-if value="{{ isBulkResults }}">
+          <div style="padding: {{ gutter }}; display: flex; flex-direction: column; gap: 16px;">
+            <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
+              <div>
+                <h1 style="margin: 0 0 4px; font-size: 22px; font-weight: 600; letter-spacing: -0.015em;">Screening results</h1>
+                <p style="margin: 0; font-size: 13.5px; color: #8b929e;">20 companies &middot; run 25 Aug 2026, 14:12</p>
+              </div>
+              <div style="display: flex; gap: 8px;">
+                <span style="display: flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px; border: 1px solid #262b33; border-radius: 6px; background: #14171c; font-size: 13px; color: #b6bcc6; cursor: pointer;">Re-run</span>
+                <span style="display: flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px; border-radius: 6px; background: #4bb8d4; color: #08222b; font-size: 13px; font-weight: 600; cursor: pointer;">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width: 13px; height: 13px;"><path d="M12 15V3" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /></svg>
+                  Export CSV
+                </span>
+              </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: {{ bulkStatCols }}; gap: 12px;">
+              <sc-for list="{{ bulkStats }}" as="b" hint-placeholder-count="4">
+                <div style="border: 1px solid #1e232a; border-radius: 8px; background: #12151a; padding: 13px 15px;">
+                  <div style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: 0.12em; text-transform: uppercase; color: #6c7382;">{{ b.k }}</div>
+                  <div style="display: flex; align-items: baseline; gap: 7px; margin-top: 5px;">
+                    <span style="font-family: 'JetBrains Mono', monospace; font-size: 22px; font-weight: 700; color: {{ b.color }};">{{ b.v }}</span>
+                    <span style="font-size: 12px; color: #8b929e;">{{ b.note }}</span>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+
+            <div style="border: 1px solid #1e232a; border-radius: 8px; background: #12151a; overflow: hidden;">
+              <div style="display: grid; grid-template-columns: {{ screenCols }}; gap: 14px; padding: 11px 16px; border-bottom: 1px solid #1e232a; background: #14171c; font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: 0.12em; text-transform: uppercase; color: #6c7382;">
+                <span>Company</span>
+                <sc-if value="{{ isDesktop }}" hint-placeholder-val="{{ true }}">
+                  <span>Status</span>
+                  <span style="text-align: right;">Charges</span>
+                  <span style="text-align: right;">Insolv.</span>
+                  <span style="text-align: right;">Officers</span>
+                  <span>Risk &darr;</span>
+                </sc-if>
+                <span></span>
+              </div>
+              <sc-for list="{{ screenRows }}" as="r" hint-placeholder-count="8">
+                <div style="display: grid; grid-template-columns: {{ screenCols }}; align-items: center; gap: 14px; padding: 12px 16px; border-bottom: 1px solid #1a1e24; cursor: pointer;">
+                  <div style="min-width: 0;">
+                    <div style="font-size: 13.5px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ r.name }}</div>
+                    <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #6c7382; margin-top: 2px;">{{ r.number }}</div>
+                  </div>
+                  <sc-if value="{{ isDesktop }}" hint-placeholder-val="{{ true }}">
+                    <span style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; padding: 2px 7px; border-radius: 4px; text-align: center; color: {{ r.statusFg }}; background: {{ r.statusBg }};">{{ r.status }}</span>
+                    <span style="font-family: 'JetBrains Mono', monospace; font-size: 12.5px; text-align: right; color: {{ r.chargesColor }};">{{ r.charges }}</span>
+                    <span style="font-family: 'JetBrains Mono', monospace; font-size: 12.5px; text-align: right; color: {{ r.insolvColor }};">{{ r.insolv }}</span>
+                    <span style="font-family: 'JetBrains Mono', monospace; font-size: 12.5px; text-align: right; color: #8b929e;">{{ r.officers }}</span>
+                    <div style="display: flex; align-items: center; gap: 9px;">
+                      <span style="flex: 1; height: 4px; border-radius: 2px; background: #22272f;"><span style="display: block; height: 4px; border-radius: 2px; width: {{ r.scorePct }}; background: {{ r.scoreColor }};"></span></span>
+                      <span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700; color: {{ r.scoreColor }}; width: 20px; text-align: right;">{{ r.score }}</span>
+                    </div>
+                  </sc-if>
+                  <sc-if value="{{ isMobile }}">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                      <span style="width: 32px; height: 4px; border-radius: 2px; background: #22272f;"><span style="display: block; height: 4px; border-radius: 2px; width: {{ r.scorePct }}; background: {{ r.scoreColor }};"></span></span>
+                      <span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700; color: {{ r.scoreColor }};">{{ r.score }}</span>
+                    </div>
+                  </sc-if>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="#4a5260" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 13px; height: 13px;"><path d="m9 18 6-6-6-6" /></svg>
+                </div>
+              </sc-for>
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 16px; flex-wrap: wrap;">
+                <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #565d6a;">8 of 20 shown</span>
+                <div style="display: flex; align-items: center; gap: 8px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #6c7382;">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="#57b98a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="width: 12px; height: 12px;"><path d="M20 6 9 17l-5-5" /></svg>
+                  20 of 20 fetched &middot; 80 requests &middot; 41s
+                </div>
+              </div>
+            </div>
+          </div>
+        </sc-if>
+
+      </div>
+    </div>
+
+    <sc-if value="{{ isMobile }}">
+      <div style="width: 390px; max-width: 100%; margin: 0 auto; display: flex; border: 1px solid #2a2e35; border-top: none; border-radius: 0 0 20px 20px; background: #0e1114; overflow: hidden;">
+        <sc-for list="{{ railItems }}" as="r" hint-placeholder-count="3">
+          <div onClick="{{ r.go }}" style="flex: 1; padding: 11px 0 13px; display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer;">
+            <sc-if value="{{ r.isSearch }}" hint-placeholder-val="{{ true }}"><svg viewBox="0 0 24 24" fill="none" stroke="{{ r.stroke }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 19px; height: 19px;"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></svg></sc-if>
+            <sc-if value="{{ r.isBulk }}"><svg viewBox="0 0 24 24" fill="none" stroke="{{ r.stroke }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 19px; height: 19px;"><path d="M3 5h.01" /><path d="M3 12h.01" /><path d="M3 19h.01" /><path d="M8 5h13" /><path d="M8 12h13" /><path d="M8 19h13" /></svg></sc-if>
+            <sc-if value="{{ r.isCompany }}"><svg viewBox="0 0 24 24" fill="none" stroke="{{ r.stroke }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 19px; height: 19px;"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" /></svg></sc-if>
+            <span style="font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: {{ r.stroke }};">{{ r.label }}</span>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;: {&quot;width&quot;: 1440, &quot;height&quot;: 900}}">
+const G = '#57b98a', A = '#d19a4b', R = '#d4614b', CY = '#4bb8d4', M = '#8b929e';
+const tint = { [G]: 'rgba(87,185,138,0.12)', [A]: 'rgba(209,154,75,0.12)', [R]: 'rgba(212,97,75,0.12)', [M]: 'rgba(139,146,158,0.12)', [CY]: 'rgba(75,184,212,0.12)' };
+const scoreColor = (n) => (n >= 60 ? R : n >= 25 ? A : G);
+const initials = (n) => n.split(' ').filter((_, i, a) => i === 0 || i === a.length - 1).map((p) => p[0]).join('');
+
+class Component extends DCLogic {
+  state = { screen: 'overview', mobile: false, searchType: 'company' };
+
+  go(s) { return () => this.setState({ screen: s }); }
+
+  renderVals() {
+    const s = this.state.screen;
+    const mob = this.state.mobile;
+    const co = this.state.searchType === 'company';
+
+    const defs = [
+      ['login', 'Login'], ['search', 'Search'], ['overview', 'Company'],
+      ['filings', 'Filings'], ['charges', 'Charges'], ['officers', 'Officers'],
+      ['ownership', 'Ownership'], ['network', 'Network'], ['officer', 'Profile'], ['bulkAdd', 'Bulk add'],
+      ['bulkResults', 'Bulk run'], ['loading', 'Loading'],
+    ];
+
+    const companyScreens = ['overview', 'filings', 'charges', 'officers', 'ownership', 'network', 'loading'];
+    const onCompany = companyScreens.includes(s);
+
+    const rail = [
+      { key: 'search', label: 'Search', isSearch: true, isBulk: false, isCompany: false, active: s === 'search', go: this.go('search') },
+      { key: 'bulk', label: 'Bulk', isSearch: false, isBulk: true, isCompany: false, active: s === 'bulkAdd' || s === 'bulkResults', go: this.go('bulkAdd') },
+      { key: 'company', label: 'Company', isSearch: false, isBulk: false, isCompany: true, active: onCompany || s === 'officer', go: this.go('overview') },
+    ].map((r) => ({ ...r, bg: r.active ? '#1b1f26' : 'transparent', stroke: r.active ? CY : '#6c7382' }));
+
+    const factors = [
+      { label: 'Insolvency history', points: 0, max: 25, detail: 'No cases on record', color: G },
+      { label: 'Company status', points: 0, max: 30, detail: 'Active, no strike-off action', color: G },
+      { label: 'Secured lending', points: 18, max: 20, detail: '2 outstanding charges, most recent Oct 2023', color: R },
+      { label: 'Filing punctuality', points: 8, max: 15, detail: 'Not overdue now. 2024 accounts filed 5 days past the 9-month deadline', color: A },
+      { label: 'Officer turnover', points: 6, max: 10, detail: '2 of 5 officers resigned in the last 5 years', color: A },
+    ].map((f) => ({ ...f, pct: Math.round((f.points / f.max) * 100) + '%' }));
+
+    const officers = [
+      { name: 'Eleanor Jane Hargreaves', role: 'Director', appointed: '14 Mar 2013', resigned: '—', occupation: 'Company director', nationality: 'British', residence: 'England', born: '1974', state: 'Active', other: 4 },
+      { name: 'Peter Alan Hargreaves', role: 'Director', appointed: '14 Mar 2013', resigned: '—', occupation: 'Joiner', nationality: 'British', residence: 'England', born: '1969', state: 'Active', other: 2 },
+      { name: 'Marianne Clough', role: 'Secretary', appointed: '02 Apr 2016', resigned: '—', occupation: 'Accountant', nationality: 'British', residence: 'United Kingdom', born: '1980', state: 'Active', other: 11 },
+      { name: 'Raymond Denby', role: 'Director', appointed: '01 Jun 2014', resigned: '30 Nov 2019', occupation: 'Sales director', nationality: 'British', residence: 'England', born: '1962', state: 'Resigned', other: 3 },
+      { name: 'Susan Mary Whittaker', role: 'Director', appointed: '11 Sep 2013', resigned: '05 Apr 2016', occupation: 'Consultant', nationality: 'British', residence: 'England', born: '1971', state: 'Resigned', other: 1 },
+    ].map((o) => ({
+      ...o, initials: initials(o.name),
+      stateFg: o.state === 'Active' ? G : M,
+      stateBg: o.state === 'Active' ? tint[G] : tint[M],
+      open: this.go('officer'),
+    }));
+
+    const MONO = "'JetBrains Mono', monospace";
+    const particulars = [
+      { k: 'Registered office', v: 'Unit 7 Bantham Trading Est., Sheffield S9 1XH', font: 'inherit' },
+      { k: 'SIC codes', v: '16230 · 43320', font: MONO },
+      { k: 'Last accounts made up to', v: '31 Mar 2024', font: MONO },
+      { k: 'Accounts next due', v: '31 Dec 2025', font: MONO },
+      { k: 'Confirmation statement due', v: '28 Mar 2026', font: MONO },
+      { k: 'Accounts category', v: 'Small · unaudited', font: 'inherit' },
+    ];
+
+    const charges = [
+      { holder: 'Lloyds Bank plc', created: '19 Oct 2023', delivered: '27 Oct 2023', satisfied: null, code: '0847 2913 0004', kind: 'Legal mortgage, fixed and floating charge', particulars: 'Unit 7 Bantham Trading Estate, Sheffield S9 1XH. By way of legal mortgage, together with a fixed and floating charge over all other assets.', status: 'Outstanding', doc: 'MR01', pages: 8 },
+      { holder: 'Close Brothers Limited', created: '04 May 2021', delivered: '11 May 2021', satisfied: null, code: '0847 2913 0003', kind: 'Fixed charge over plant and machinery', particulars: 'Fixed charge over specified plant and machinery, including two CNC milling machines and one edge bander.', status: 'Outstanding', doc: 'MR01', pages: 6 },
+      { holder: 'HSBC UK Bank plc', created: '22 Aug 2014', delivered: '29 Aug 2014', satisfied: '14 Feb 2020', code: '0847 2913 0001', kind: 'Debenture over undertaking and assets', particulars: 'Debenture creating fixed and floating charges over the undertaking and all property and assets present and future.', status: 'Satisfied', doc: 'MR04', pages: 3 },
+    ].map((c) => ({
+      ...c,
+      color: c.status === 'Outstanding' ? R : G,
+      bg: c.status === 'Outstanding' ? tint[R] : tint[G],
+      rows: [
+        { k: 'Charge code', v: c.code },
+        { k: 'Created', v: c.created },
+        { k: 'Delivered', v: c.delivered },
+        { k: c.satisfied ? 'Satisfied' : 'Outstanding since', v: c.satisfied || c.created },
+      ],
+    }));
+
+    const filings = [
+      { date: '02 Nov 2024', cat: 'accounts', title: 'Accounts', sub: 'Small company, made up to 31 Mar 2024', pages: 11, doc: 'AA', sel: true, flag: '+5d vs deadline' },
+      { date: '18 Apr 2024', cat: 'confirmation statement', title: 'Confirmation statement', sub: 'Made up to 14 Mar 2024', pages: 3, doc: 'CS01', sel: true, flag: null },
+      { date: '27 Oct 2023', cat: 'mortgage', title: 'Charge registered', sub: 'Charge code 0847 2913 0004, created 19 Oct 2023', pages: 8, doc: 'MR01', sel: false, flag: null },
+      { date: '09 Jun 2023', cat: 'officers', title: 'Termination', sub: 'Raymond Denby ceased to be a director on 30 Nov 2019', pages: 1, doc: 'TM01', sel: false, flag: '+3y 6m vs event date' },
+      { date: '01 Dec 2022', cat: 'accounts', title: 'Accounts', sub: 'Micro-entity, made up to 31 Mar 2022', pages: 9, doc: 'AA', sel: true, flag: null },
+      { date: '11 May 2021', cat: 'mortgage', title: 'Charge registered', sub: 'Charge code 0847 2913 0003, created 04 May 2021', pages: 6, doc: 'MR01', sel: false, flag: null },
+      { date: '20 Feb 2020', cat: 'capital', title: 'Statement of capital', sub: 'Statement of capital on 14 Feb 2020 · GBP 1,000', pages: 4, doc: 'SH01', sel: false, flag: null },
+      { date: '14 Mar 2013', cat: 'incorporation', title: 'Incorporation', sub: 'Company incorporated', pages: 14, doc: 'IN01', sel: false, flag: null },
+    ].map((f) => ({
+      ...f,
+      rowBg: f.sel ? 'rgba(75,184,212,0.06)' : 'transparent',
+      boxBg: f.sel ? CY : '#1b1f26',
+      boxBorder: f.sel ? CY : '#2a3038',
+      tick: f.sel ? '#08222b' : 'transparent',
+    }));
+
+    const results = [
+      { name: 'Northgate Millworks Limited', number: '08472913', status: 'Active', address: 'Sheffield S9 1XH', incorporated: '14 Mar 2013', score: 32 },
+      { name: 'Northgate Joinery (UK) Ltd', number: '09931274', status: 'Active', address: 'Leeds LS11 5BD', incorporated: '29 Jan 2016', score: 12 },
+      { name: 'Northgate Timber Holdings Limited', number: '06118820', status: 'Active', address: 'Sheffield S9 1XH', incorporated: '17 Feb 2007', score: 41 },
+      { name: 'Northgate Interiors Ltd', number: '11204486', status: 'Liquidation', address: 'Coventry CV6 5NX', incorporated: '02 Feb 2018', score: 88 },
+      { name: 'Northgate Estates (Sheffield) Ltd', number: '09114772', status: 'Dissolved', address: 'Sheffield S1 2GU', incorporated: '30 Jun 2014', score: 74 },
+    ].map((r) => {
+      const c = scoreColor(r.score);
+      const sf = r.status === 'Active' ? G : r.status === 'Liquidation' ? R : M;
+      return { ...r, score: r.score, scorePct: r.score + '%', scoreColor: c, statusFg: sf, statusBg: tint[sf], open: this.go('overview') };
+    });
+
+    const chargeRows = (c) => [
+      { k: 'Charge code', v: c.code },
+      { k: 'Created', v: c.created },
+      { k: 'Delivered', v: c.delivered },
+      { k: c.satisfied ? 'Satisfied' : 'Outstanding since', v: c.satisfied || c.created },
+    ];
+
+    const tabDefs = [
+      ['overview', 'Overview', '', this.go('overview')],
+      ['filings', 'Filings', '1,280', this.go('filings')],
+      ['charges', 'Charges', '3', this.go('charges')],
+      ['officers', 'Officers', '5', this.go('officers')],
+      ['ownership', 'Ownership', '3', this.go('ownership')],
+      ['network', 'Network', '6', this.go('network')],
+    ];
+
+    // network graph: centre company, officer ring, outer companies
+    const officerPos = mob ? [
+      { label: 'E. J. Hargreaves', left: 28, top: 21 },
+      { label: 'P. A. Hargreaves', left: 28, top: 55 },
+      { label: 'M. Clough', left: 72, top: 21 },
+      { label: 'R. Denby', left: 72, top: 55 },
+      { label: 'S. M. Whittaker', left: 50, top: 76 },
+    ] : [
+      { label: 'E. J. Hargreaves', left: 26, top: 26 },
+      { label: 'P. A. Hargreaves', left: 26, top: 74 },
+      { label: 'M. Clough', left: 74, top: 26 },
+      { label: 'R. Denby', left: 74, top: 74 },
+      { label: 'S. M. Whittaker', left: 50, top: 88 },
+    ];
+    const outer = mob ? [21, 79] : [8, 92];
+    const tops = mob ? [6, 38, 79] : [10, 46, 86];
+    const companyPos = [
+      { label: 'Northgate Timber Holdings', score: 41, via: 'E. J. Hargreaves', status: 'Active', left: outer[0], top: tops[0] },
+      { label: 'Bantham Estates (Sheffield)', score: 22, via: 'E. J. Hargreaves', status: 'Active', left: outer[0], top: tops[1] },
+      { label: 'Hargreaves Joinery Supplies', score: 68, via: 'P. A. Hargreaves', status: 'Dissolved', left: outer[0], top: tops[2] },
+      { label: 'Clough Accountancy Services', score: 14, via: 'M. Clough', status: 'Active', left: outer[1], top: tops[0] },
+      { label: 'Northgate Interiors Ltd', score: 88, via: 'M. Clough, R. Denby', status: 'Liquidation', left: outer[1], top: tops[1] },
+      { label: 'Denby Kitchens Limited', score: 55, via: 'R. Denby', status: 'Active', left: outer[1], top: tops[2] },
+    ];
+
+    const centre = { left: 50, top: mob ? 40 : 44 };
+    const edges = [];
+    officerPos.forEach((o) => edges.push({ x1: centre.left, y1: centre.top, x2: o.left, y2: o.top, stroke: '#2f6b7d', width: 1.4 }));
+    companyPos.forEach((c) => {
+      const o = officerPos.find((p) => c.via.startsWith(p.label.split(' ').pop())) || officerPos.find((p) => c.via.includes(p.label.split(' ').pop())) || officerPos[0];
+      edges.push({ x1: o.left, y1: o.top, x2: c.left, y2: c.top, stroke: c.score >= 60 ? 'rgba(212,97,75,0.5)' : '#242a32', width: 1 });
+    });
+
+    const nodes = [
+      { label: 'Northgate Millworks Limited', badge: '32', size: '58px', labelSize: '17px', bg: '#4bb8d4', ring: '#7fd0e5', fg: '#08222b', textColor: '#e8eaed', left: centre.left + '%', top: centre.top + '%' },
+      ...officerPos.map((o) => ({ label: o.label, badge: initials(o.label.replace(/\./g, '')), size: '38px', labelSize: '11px', bg: '#1b1f26', ring: '#8b929e', fg: '#b6bcc6', textColor: '#b6bcc6', left: o.left + '%', top: o.top + '%' })),
+      ...companyPos.map((c) => ({ label: c.label, badge: String(c.score), size: c.score >= 60 ? '44px' : '34px', labelSize: '12px', bg: '#1b1f26', ring: scoreColor(c.score), fg: scoreColor(c.score), textColor: '#8b929e', left: c.left + '%', top: c.top + '%' })),
+    ];
+
+    const linked = companyPos.map((c) => {
+      const sf = c.status === 'Active' ? G : c.status === 'Liquidation' ? R : M;
+      return { name: c.label, via: c.via, status: c.status, statusFg: sf, statusBg: tint[sf], score: c.score, scorePct: c.score + '%', scoreColor: scoreColor(c.score) };
+    });
+
+    const chip = (st) => {
+      const fg = st === 'Active' ? G : st === 'Liquidation' || st === 'Dissolved' ? (st === 'Liquidation' ? R : M) : A;
+      return { statusFg: fg, statusBg: tint[fg] };
+    };
+
+    const appointments = [
+      { company: 'Northgate Millworks Limited', number: '08472913', role: 'Director', appointed: '14 Mar 2013', resigned: null, score: 32, isThis: true },
+      { company: 'Northgate Timber Holdings Limited', number: '06118820', role: 'Director', appointed: '01 Sep 2010', resigned: null, score: 41, isThis: false },
+      { company: 'Bantham Estates (Sheffield) Ltd', number: '09114772', role: 'Secretary', appointed: '30 Jun 2014', resigned: '15 Feb 2021', score: 22, isThis: false },
+      { company: 'Hargreaves Joinery Supplies Limited', number: '05528401', role: 'Director', appointed: '17 Aug 2005', resigned: '04 Nov 2016', score: 68, isThis: false },
+      { company: 'Bantham Trading Estate Management Ltd', number: '07741205', role: 'Director', appointed: '22 Jul 2011', resigned: null, score: 9, isThis: false },
+    ].map((a) => ({
+      ...a,
+      state: a.resigned ? 'Resigned' : 'Active',
+      resignedLabel: a.resigned ? 'to ' + a.resigned : 'present',
+      stateFg: a.resigned ? M : G,
+      stateBg: a.resigned ? tint[M] : tint[G],
+      score: a.score, scorePct: a.score + '%', scoreColor: scoreColor(a.score),
+    }));
+
+    const bulkRows = [
+      { input: 'Northgate Millworks', matched: 'Northgate Millworks Limited', detail: '08472913 · Sheffield · inc. 2013 · exact name match', state: 'Matched', action: 'Change', alternates: null },
+      { input: '08472913', matched: 'Northgate Millworks Limited', detail: '08472913 · matched by registration number', state: 'Duplicate', action: 'Remove', alternates: null },
+      { input: 'Ashcombe Logistics Ltd', matched: 'Ashcombe Logistics Ltd', detail: '11204486 · Coventry · inc. 2018 · exact name match', state: 'Matched', action: 'Change', alternates: null },
+      {
+        input: 'Pellow & Sons Holdings', matched: '3 possible matches', detail: 'No exact match — closest are shown below', state: 'Ambiguous', action: 'Search instead',
+        alternates: [
+          { name: 'Pellow & Sons (Holdings) Limited', number: '04471902', place: 'Bristol', inc: '2002', status: 'Active', selected: true },
+          { name: 'Pellow and Sons Holdings Ltd', number: '12908311', place: 'Truro', inc: '2020', status: 'Active', selected: false },
+          { name: 'Pellow & Sons Group Holdings Limited', number: '08123774', place: 'Plymouth', inc: '2012', status: 'Dissolved', selected: false },
+        ],
+      },
+      { input: 'Nrthgate Timbre Hldgs', matched: 'No match found', detail: 'Nothing within edit distance 3 — check the spelling', state: 'Not found', action: 'Search', alternates: null },
+    ].map((b) => {
+      const map = { Matched: G, Duplicate: M, Ambiguous: A, 'Not found': R };
+      const c = map[b.state];
+      return {
+        ...b,
+        stateFg: c, stateBg: tint[c],
+        rowBg: b.state === 'Ambiguous' ? 'rgba(209,154,75,0.04)' : b.state === 'Not found' ? 'rgba(212,97,75,0.04)' : 'transparent',
+        nameColor: b.state === 'Matched' || b.state === 'Duplicate' ? '#e8eaed' : c,
+        actionColor: b.state === 'Matched' ? '#8b929e' : CY,
+        alternates: b.alternates && b.alternates.map((a) => ({
+          ...a, ...chip(a.status),
+          dot: a.selected ? CY : '#3a414b',
+          fill: a.selected ? CY : 'transparent',
+        })),
+      };
+    });
+
+    const screenRows = [
+      { name: 'Northgate Interiors Ltd', number: '11204486', status: 'Liquidation', charges: 4, insolv: 2, officers: 3, score: 88 },
+      { name: 'Vantage Cladding Systems Ltd', number: '10553902', status: 'Dissolved', charges: 2, insolv: 1, officers: 2, score: 79 },
+      { name: 'Hargreaves Joinery Supplies Limited', number: '05528401', status: 'Dissolved', charges: 1, insolv: 0, officers: 4, score: 68 },
+      { name: 'Denby Kitchens Limited', number: '07234118', status: 'Active', charges: 3, insolv: 0, officers: 2, score: 55 },
+      { name: 'Northgate Timber Holdings Limited', number: '06118820', status: 'Active', charges: 2, insolv: 0, officers: 6, score: 41 },
+      { name: 'Northgate Millworks Limited', number: '08472913', status: 'Active', charges: 2, insolv: 0, officers: 5, score: 32 },
+      { name: 'Bantham Estates (Sheffield) Ltd', number: '09114772', status: 'Active', charges: 1, insolv: 0, officers: 3, score: 22 },
+      { name: 'Ashcombe Logistics Ltd', number: '11204487', status: 'Active', charges: 0, insolv: 0, officers: 4, score: 12 },
+    ].map((r) => ({
+      ...r, ...chip(r.status),
+      scorePct: r.score + '%', scoreColor: scoreColor(r.score),
+      chargesColor: r.charges > 2 ? R : r.charges > 0 ? A : '#8b929e',
+      insolvColor: r.insolv > 0 ? R : '#8b929e',
+    }));
+
+    return {
+      profileStatCols: mob ? '1fr 1fr' : 'repeat(4, 1fr)',
+      profileStats: [
+        { k: 'Appointments', v: '5', note: 'across 5 companies', color: '#e8eaed' },
+        { k: 'Currently active', v: '3', note: 'as director / secretary', color: G },
+        { k: 'Highest linked risk', v: '68', note: 'Hargreaves Joinery', color: R },
+        { k: 'First appointment', v: '2005', note: '21 years of history', color: '#e8eaed' },
+      ],
+      apptCols: mob ? '1fr 14px' : '1.6fr 120px 90px 100px 14px',
+      appointments,
+      officerDocs: [
+        { doc: 'AP01', title: 'Appointment of a director', sub: 'Eleanor Jane Hargreaves appointed director', date: '14 Mar 2013' },
+        { doc: 'CH01', title: 'Change of director details', sub: 'Service address updated', date: '22 Jul 2019' },
+        { doc: 'CS01', title: 'Confirmation statement', sub: 'Signed by E. J. Hargreaves', date: '18 Apr 2024' },
+        { doc: 'TM01', title: 'Termination of appointment', sub: 'Secretary role at Bantham Estates ceased', date: '15 Feb 2021' },
+      ],
+      bulkAddCols: mob ? '1fr' : '1fr 1fr',
+      bulkCols: mob ? '1fr 1.4fr 74px 13px' : '190px 13px 1fr 110px 13px',
+      typeahead: [
+        { name: 'Ashcombe Logistics Ltd', number: '11204486', place: 'Coventry', status: 'Active', bg: 'rgba(75,184,212,0.06)' },
+        { name: 'Ashcombe Haulage Limited', number: '08811742', place: 'Nuneaton', status: 'Active', bg: 'transparent' },
+        { name: 'Ashcombe Freight Services Ltd', number: '06720193', place: 'Rugby', status: 'Dissolved', bg: 'transparent' },
+      ].map((t) => ({ ...t, ...chip(t.status) })),
+      bulkRows,
+      bulkStatCols: mob ? '1fr 1fr' : 'repeat(4, 1fr)',
+      bulkStats: [
+        { k: 'High risk', v: '3', note: 'score 60+', color: R },
+        { k: 'Insolvency on record', v: '2', note: 'companies', color: R },
+        { k: 'Outstanding charges', v: '19', note: 'across 11 companies', color: A },
+        { k: 'Median score', v: '38', note: 'moderate', color: '#e8eaed' },
+      ],
+      screenCols: mob ? '1fr 80px 13px' : '1.9fr 100px 62px 56px 66px 130px 13px',
+      screenRows,
+      metaDir: mob ? 'column' : 'row',
+      metaAlign: mob ? 'flex-start' : 'center',
+      metaGap: mob ? '3px' : '12px',
+      nodeWidth: mob ? '96px' : '130px',
+      networkIntro: mob
+        ? "Every company the five officers of Northgate Millworks also hold appointments at, grouped by officer."
+        : "Every company the five officers of Northgate Millworks also hold appointments at. Ring size is that company's risk score.",
+      graphHeight: mob ? '460px' : '420px',
+      h1Size: mob ? '24px' : '30px',
+      twoCol: mob ? '1fr' : '1fr 1fr',
+      spanAll: mob ? 'auto' : 'span 2',
+      bandCols: mob ? '1fr' : '230px 1fr',
+      bandDivider: mob ? 'none' : '1px solid #262b33',
+      bandDividerH: mob ? '1px solid #262b33' : 'none',
+      factorCols: mob ? '1fr 1fr' : 'repeat(5, 1fr)',
+      officerCols: mob ? '1fr 14px' : '1.4fr 1fr 1fr 90px 14px',
+      officerCardCols: mob ? '1fr' : 'repeat(auto-fill, minmax(330px, 1fr))',
+      filingCols: mob ? '16px 1fr' : '16px 1fr 120px 150px',
+      chargeCols: mob ? '1fr' : '300px 1fr',
+      linkedCols: mob ? '1fr 14px' : '1fr 110px 92px 14px',
+      tabs: tabDefs.map(([id, label, count, go]) => {
+        const on = s === id;
+        return { label, count, go, weight: on ? 600 : 400, fg: on ? '#e8eaed' : '#8b929e', bg: on ? '#14171c' : 'transparent', border: on ? '#262b33' : 'transparent', borderBottom: on ? '#14171c' : 'transparent' };
+      }),
+      skeletons: [{ w: '54%' }, { w: '72%' }, { w: '41%' }, { w: '63%' }, { w: '80%' }, { w: '48%' }],
+      filingCats: [
+        { label: 'All', n: '1,280', bg: '#262b33', fg: '#e8eaed' },
+        { label: 'Accounts', n: '24', bg: 'transparent', fg: '#8b929e' },
+        { label: 'Confirmation', n: '13', bg: 'transparent', fg: '#8b929e' },
+        { label: 'Officers', n: '41', bg: 'transparent', fg: '#8b929e' },
+        { label: 'Charges', n: '9', bg: 'transparent', fg: '#8b929e' },
+      ],
+      edges,
+      nodes,
+      linked,
+      pscCols: mob ? '1fr' : '1fr 320px',
+      pscHeadAlign: mob ? 'flex-start' : 'center',
+      pscDateWidth: mob ? '100%' : 'auto',
+      pscDateAlign: mob ? 'left' : 'right',
+      pscStatements: [
+        { k: 'PSC statement', v: 'None on record — the company has identified its PSCs' },
+        { k: 'Register kept at', v: 'Companies House' },
+      ],
+      pscs: [
+        {
+          name: 'Eleanor Jane Hargreaves', kind: 'Individual', isCorp: false,
+          notified: '06 Apr 2016', ceased: null, meta: 'British · resident England · born Aug 1974',
+          natures: [
+            { label: 'Ownership of shares', band: '50–75%', pct: '62%', color: A },
+            { label: 'Voting rights', band: '50–75%', pct: '62%', color: A },
+            { label: 'Right to appoint and remove directors', band: null, pct: '100%', color: R },
+          ],
+        },
+        {
+          name: 'Peter Alan Hargreaves', kind: 'Individual', isCorp: false,
+          notified: '06 Apr 2016', ceased: null, meta: 'British · resident England · born Feb 1969',
+          natures: [
+            { label: 'Ownership of shares', band: '25–50%', pct: '37%', color: G },
+            { label: 'Voting rights', band: '25–50%', pct: '37%', color: G },
+          ],
+        },
+        {
+          name: 'Bantham Holdings Limited', kind: 'Corporate entity', isCorp: true,
+          notified: '06 Apr 2016', ceased: '14 Feb 2020', meta: 'Registered in England and Wales · 07741205',
+          natures: [
+            { label: 'Ownership of shares', band: '75–100%', pct: '100%', color: M },
+          ],
+          identification: [
+            { k: 'Legal form', v: 'Private limited company' },
+            { k: 'Governing law', v: 'Companies Act 2006' },
+            { k: 'Place registered', v: 'Companies House' },
+            { k: 'Registration number', v: '07741205' },
+          ],
+        },
+      ].map((p) => ({
+        ...p,
+        initials: initials(p.name),
+        state: p.ceased ? 'Ceased' : 'Active',
+        stateFg: p.ceased ? M : G,
+        stateBg: p.ceased ? tint[M] : tint[G],
+        dateLabel: p.ceased ? 'Notified ' + p.notified + ' · ceased ' + p.ceased : 'Notified ' + p.notified,
+        natures: p.natures.map((n) => ({ ...n, bandLabel: n.band || 'Absolute', color: p.ceased ? M : n.color })),
+        identification: p.identification || null,
+        isIndividual: !p.isCorp,
+        avatarRadius: p.isCorp ? '7px' : '50%',
+        officerLine: p.name.split(' ').slice(-1)[0] === 'Hargreaves' ? 'Director since 14 Mar 2013' : 'View officer profile',
+      })),
+      officerGroups: [
+        { name: 'Eleanor Jane Hargreaves', role: 'Director', keys: ['Northgate Timber Holdings', 'Bantham Estates (Sheffield)'] },
+        { name: 'Peter Alan Hargreaves', role: 'Director', keys: ['Hargreaves Joinery Supplies'] },
+        { name: 'Marianne Clough', role: 'Secretary', keys: ['Clough Accountancy Services', 'Northgate Interiors Ltd'] },
+        { name: 'Raymond Denby', role: 'Director, resigned', keys: ['Denby Kitchens Limited', 'Northgate Interiors Ltd'] },
+        { name: 'Susan Mary Whittaker', role: 'Director, resigned', keys: [] },
+      ].map((g) => {
+        const cs = g.keys.map((k) => {
+          const m = companyPos.find((c) => c.label === k);
+          return { name: k, score: m.score, scoreColor: scoreColor(m.score) };
+        });
+        return {
+          name: g.name, role: g.role, initials: initials(g.name), companies: cs,
+          none: cs.length === 0,
+          count: cs.length === 0 ? 'no other appointments' : cs.length + (cs.length === 1 ? ' other company' : ' other companies'),
+        };
+      }),
+      screens: defs.map(([id, label]) => ({
+        label, go: this.go(id),
+        bg: s === id ? CY : 'rgba(255,255,255,0.05)',
+        fg: s === id ? '#08222b' : '#8b929e',
+      })),
+      toggleViewport: () => this.setState({ mobile: !mob }),
+      viewportLabel: mob ? 'Mobile 390' : 'Desktop',
+
+      isLogin: s === 'login',
+      isApp: s !== 'login',
+      isMobile: mob,
+      isDesktop: !mob,
+      hideOnMobile: mob ? 'none' : 'inline',
+      frameWidth: mob ? '390px' : '100%',
+      frameMargin: mob ? '28px auto 0' : '0',
+      frameBorder: mob ? '1px solid #2a2e35' : 'none',
+      frameRadius: mob ? '20px 20px 0 0' : '0',
+      frameMinHeight: mob ? '760px' : '100vh',
+      gutter: mob ? '16px' : '22px',
+      showRail: !mob,
+      railItems: rail,
+
+      isSearch: s === 'search',
+      isOverview: s === 'overview',
+      isFilings: s === 'filings',
+      isCharges: s === 'charges',
+      isOfficers: s === 'officers',
+      isOwnership: s === 'ownership',
+      isNetwork: s === 'network',
+      isOfficerProfile: s === 'officer',
+      isLoading: s === 'loading',
+      isBulkAdd: s === 'bulkAdd',
+      isBulkResults: s === 'bulkResults',
+      onCompany,
+
+      hasCrumb: s !== 'search',
+      crumbFrom: s === 'officer' ? 'NORTHGATE MILLWORKS' : s === 'bulkAdd' || s === 'bulkResults' ? 'BULK' : 'SEARCH',
+      crumbTo: s === 'officer' ? 'E. J. HARGREAVES' : s === 'bulkAdd' ? 'NEW LIST' : s === 'bulkResults' ? '20 COMPANIES' : '08472913',
+      crumbBack: s === 'officer' ? this.go('overview') : this.go('search'),
+
+      goSearch: this.go('search'),
+      goOverview: this.go('overview'),
+      goFilings: this.go('filings'),
+      goCharges: this.go('charges'),
+      goOfficers: this.go('officers'),
+      goNetwork: this.go('network'),
+      goOfficerProfile: this.go('officer'),
+      goBulkAdd: this.go('bulkAdd'),
+      goBulkResults: this.go('bulkResults'),
+
+      setTypeCompany: () => this.setState({ searchType: 'company' }),
+      setTypeOfficer: () => this.setState({ searchType: 'officer' }),
+      typeCoBg: co ? '#262b33' : 'transparent',
+      typeCoFg: co ? '#e8eaed' : '#8b929e',
+      typeDirBg: co ? 'transparent' : '#262b33',
+      typeDirFg: co ? '#8b929e' : '#e8eaed',
+
+      resultCols: mob ? '1fr 14px' : '1fr 96px 92px 14px',
+      results,
+      recents: [
+        { tag: 'CO', label: 'Ashcombe Logistics' },
+        { tag: 'CO', label: 'Pellow & Sons' },
+        { tag: 'OF', label: 'M. Clough' },
+        { tag: 'CO', label: '08472913' },
+      ],
+
+      factors,
+      factorsShort: factors.slice(2, 5),
+      officers,
+      activeOfficers: officers.filter((o) => o.state === 'Active'),
+      particulars,
+      charges,
+      filings,
+    };
+  }
+}
+</script>
+</body>
+</html>
