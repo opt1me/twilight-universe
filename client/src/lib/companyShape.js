@@ -14,3 +14,38 @@ export const companyAddressOf = (company) => {
     null
   );
 };
+
+/* A company that is dissolved or closed is not trading, whatever an officer's
+ * appointment record says. Companies House leaves resigned_on empty on
+ * appointments at dissolved companies -- nobody resigns, the company simply
+ * ceases -- so counting "active appointments" by resigned_on alone overstates
+ * how many places a person is actually serving. */
+const ENDED_STATUSES = new Set(['dissolved', 'closed', 'converted-closed', 'removed']);
+
+export const isEndedStatus = (status) => ENDED_STATUSES.has(String(status ?? '').toLowerCase());
+
+/* An appointment is live only if the person has not resigned AND the company
+ * is still going. */
+export const isLiveAppointment = (appointment) =>
+  !appointment?.resigned_on && !isEndedStatus(appointment?.appointed_to?.company_status);
+
+/* What to show on an officer's status chip.
+ *
+ * Officers of a dissolved company keep an empty resigned_on -- nobody resigns,
+ * the company ceases -- so a naive chip reads "ACTIVE" for people who stopped
+ * serving when the company died. */
+export const officerStanding = (officer, companyStatus) => {
+  if (officer?.resigned_on) return 'resigned';
+  if (isEndedStatus(companyStatus)) return 'ceased';
+  return 'active';
+};
+
+/* "3 active, 2 resigned" is wrong for a dissolved company. */
+export const officerCountsLabel = (officers = [], companyStatus) => {
+  const resigned = officers.filter((o) => o.resigned_on).length;
+  const remaining = officers.length - resigned;
+  if (isEndedStatus(companyStatus)) {
+    return `${remaining} at dissolution, ${resigned} resigned earlier`;
+  }
+  return `${remaining} active, ${resigned} resigned`;
+};

@@ -4,6 +4,7 @@ import { ChevronRight } from 'lucide-react';
 import { Panel, StatusChip, EmptyState } from '../ui';
 import { linkActionStyle, monoStyle } from '../uiTokens';
 import { officerIdOf } from '../../lib/officerId';
+import { officerStanding, officerCountsLabel, isEndedStatus } from '../../lib/companyShape';
 
 const formatDate = (value) => {
   if (!value) return null;
@@ -85,8 +86,10 @@ const OverviewTab = ({ data, number, isMobile }) => {
   const confirmation = profile?.confirmation_statement || {};
 
   const outstanding = charges.filter((c) => !/^(fully-)?satisfied$/.test(String(c?.status ?? '')));
-  const activeOfficers = officers.filter((o) => !o.resigned_on);
-  const resignedCount = officers.length - activeOfficers.length;
+  const companyStatus = profile?.company_status;
+  // Officers of a dissolved company keep an empty resigned_on, so "still there"
+  // is not the same as "active".
+  const remainingOfficers = officers.filter((o) => !o.resigned_on);
 
   return (
     <div
@@ -115,6 +118,9 @@ const OverviewTab = ({ data, number, isMobile }) => {
           label="Accounts category"
           value={accounts.last_accounts?.type ? String(accounts.last_accounts.type) : null}
         />
+        {profile?.date_of_cessation && (
+          <Row label="Dissolved" value={formatDate(profile.date_of_cessation)} mono />
+        )}
       </Panel>
 
       <Panel
@@ -153,7 +159,7 @@ const OverviewTab = ({ data, number, isMobile }) => {
       </Panel>
 
       <Panel
-        label={`Officers · ${activeOfficers.length} active, ${resignedCount} resigned`}
+        label={`Officers · ${officerCountsLabel(officers, companyStatus)}`}
         action={
           <Link to={`/company/${number}/officers`} style={linkActionStyle}>
             View all
@@ -162,10 +168,14 @@ const OverviewTab = ({ data, number, isMobile }) => {
         style={isMobile ? undefined : { gridColumn: 'span 2' }}
         bodyStyle={{ padding: '2px 16px 6px' }}
       >
-        {activeOfficers.length === 0 ? (
-          <EmptyState>No active officers on record.</EmptyState>
+        {remainingOfficers.length === 0 ? (
+          <EmptyState>
+            {isEndedStatus(companyStatus)
+              ? 'No officers were in post at dissolution.'
+              : 'No active officers on record.'}
+          </EmptyState>
         ) : (
-          activeOfficers.slice(0, 6).map((officer, i) => {
+          remainingOfficers.slice(0, 6).map((officer, i) => {
             const id = officerIdOf(officer);
             const inner = (
               <div
@@ -213,7 +223,7 @@ const OverviewTab = ({ data, number, isMobile }) => {
                     <span style={{ fontSize: 12.5, color: 'var(--muted)' }}>
                       {officer.nationality || '—'}
                     </span>
-                    <StatusChip status={officer.resigned_on ? 'resigned' : 'active'} />
+                    <StatusChip status={officerStanding(officer, companyStatus)} />
                   </>
                 )}
 

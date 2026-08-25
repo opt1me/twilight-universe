@@ -4,6 +4,7 @@ import { ChevronRight, Network } from 'lucide-react';
 import { Panel, StatusChip, EmptyState } from '../ui';
 import { fieldLabelStyle, monoStyle, linkActionStyle } from '../uiTokens';
 import { officerIdOf } from '../../lib/officerId';
+import { officerStanding, isEndedStatus } from '../../lib/companyShape';
 
 const formatDate = (value) => {
   if (!value) return null;
@@ -86,7 +87,7 @@ const Field = ({ label, value, mono }) => (
   </div>
 );
 
-const OfficerCard = ({ officer }) => {
+const OfficerCard = ({ officer, companyStatus }) => {
   const id = officerIdOf(officer);
   const divider = { borderTop: '1px solid var(--hairline)', paddingTop: 12, marginTop: 12 };
 
@@ -138,7 +139,7 @@ const OfficerCard = ({ officer }) => {
             {String(officer.officer_role ?? '').replace(/-/g, ' ') || '—'}
           </div>
         </div>
-        <StatusChip status={officer.resigned_on ? 'resigned' : 'active'} />
+        <StatusChip status={officerStanding(officer, companyStatus)} />
       </div>
 
       <div
@@ -166,7 +167,9 @@ const OfficerCard = ({ officer }) => {
 };
 
 const OfficersTab = ({ data, number, isMobile }) => {
-  const { officers, officerCounts } = data;
+  const { officers, officerCounts, profile } = data;
+  const companyStatus = profile?.company_status;
+  const ended = isEndedStatus(companyStatus);
   const [filter, setFilter] = useState('all');
 
   const active = officers.filter((o) => !o.resigned_on);
@@ -197,7 +200,11 @@ const OfficersTab = ({ data, number, isMobile }) => {
           onChange={setFilter}
           options={[
             { value: 'all', label: 'All', count: officerCounts?.total ?? officers.length },
-            { value: 'active', label: 'Active', count: officerCounts?.active ?? active.length },
+            {
+              value: 'active',
+              label: ended ? 'At dissolution' : 'Active',
+              count: officerCounts?.active ?? active.length,
+            },
             {
               value: 'resigned',
               label: 'Resigned',
@@ -219,7 +226,11 @@ const OfficersTab = ({ data, number, isMobile }) => {
         }}
       >
         {visible.map((officer, i) => (
-          <OfficerCard key={officerIdOf(officer) ?? `${officer.name}-${i}`} officer={officer} />
+          <OfficerCard
+            key={officerIdOf(officer) ?? `${officer.name}-${i}`}
+            officer={officer}
+            companyStatus={companyStatus}
+          />
         ))}
       </div>
     </div>

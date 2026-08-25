@@ -208,6 +208,11 @@ const CompanyPage = () => {
                   </span>
                 </>
               ) : null,
+              profile.date_of_cessation ? (
+                <span style={{ color: 'var(--bad)' }}>
+                  Dissolved <span style={monoStyle}>{formatDate(profile.date_of_cessation)}</span>
+                </span>
+              ) : null,
               address.locality || null,
             ]}
           />

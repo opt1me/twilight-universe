@@ -78,6 +78,7 @@ const STATUS_SEVERE = new Set([
 const statusFactor = (profile) => {
   const status = profile?.company_status;
   const detail = profile?.company_status_detail;
+  const ceased = parseDate(profile?.date_of_cessation);
 
   if (status === 'active') {
     if (detail && /strike-off|gazette/i.test(detail)) {
@@ -90,7 +91,13 @@ const statusFactor = (profile) => {
   }
 
   if (STATUS_SEVERE.has(status)) {
-    return { points: 30, detail: `Company is ${String(status).replace(/-/g, ' ')}` };
+    const label = String(status).replace(/-/g, ' ');
+    return {
+      points: 30,
+      detail: ceased
+        ? `Company is ${label} — since ${formatMonthYear(ceased)}`
+        : `Company is ${label}`,
+    };
   }
 
   return {

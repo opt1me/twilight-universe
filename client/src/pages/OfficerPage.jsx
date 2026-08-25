@@ -9,6 +9,7 @@ import { useIsMobile } from '../hooks/useIsMobile';
 import { defaultFetcher } from '../context/companyFetcher';
 import { calculateRiskScore } from '../lib/riskScore';
 import { filingsNamingOfficer } from '../lib/officerNameMatch';
+import { isLiveAppointment, isEndedStatus } from '../lib/companyShape';
 import { formatFiling } from '../lib/formatFiling';
 import { fetchDocumentBlob } from '../lib/documents';
 import { saveAs } from 'file-saver';
@@ -172,7 +173,13 @@ const OfficerPage = () => {
     );
   }
 
-  const active = appointments.filter((a) => !a.resigned_on);
+  // Companies House leaves resigned_on empty on appointments at dissolved
+  // companies, so counting by that alone reported a director as "currently
+  // active" at companies that no longer exist.
+  const live = appointments.filter(isLiveAppointment);
+  const endedCompanies = appointments.filter(
+    (a) => !a.resigned_on && isEndedStatus(a.appointed_to?.company_status)
+  );
   const scored = Object.values(scores);
   const highest = scored.length
     ? scored.reduce((best, s) => (s.total > best.total ? s : best), scored[0])
@@ -265,9 +272,15 @@ const OfficerPage = () => {
         />
         <StatCard
           label="Currently active"
-          value={active.length}
-          colour="var(--good)"
-          note={active.length ? 'still appointed' : 'none current'}
+          value={live.length}
+          colour={live.length ? 'var(--good)' : 'var(--muted)'}
+          note={
+            endedCompanies.length
+              ? `${endedCompanies.length} more at dissolved`
+              : live.length
+                ? 'at live companies'
+                : 'none current'
+          }
         />
         <StatCard
           label="Highest linked risk"
@@ -331,12 +344,14 @@ const OfficerPage = () => {
                   <div style={{ fontSize: 11.5, color: 'var(--dim)', marginTop: 2 }}>
                     {appointment.resigned_on
                       ? `to ${formatDate(appointment.resigned_on)}`
-                      : 'present'}
+                      : isEndedStatus(company.company_status)
+                        ? 'until dissolution'
+                        : 'present'}
                   </div>
                 </div>
               )}
 
-              {!isMobile && <StatusChip status={appointment.resigned_on ? 'resigned' : 'active'} />}
+              {!isMobile && <StatusChip status={company.company_status ?? 'unknown'} />}
 
               {!isMobile && (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
