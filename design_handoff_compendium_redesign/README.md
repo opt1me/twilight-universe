@@ -92,24 +92,28 @@ Add these to `:root` in `client/src/index.css`, replacing the existing token blo
 ```
 
 Two more, used only for selected/emphasised rows:
+
 - Selected filing row background: `rgba(75, 184, 212, 0.06)`
 - Ambiguous screening row: `rgba(209, 154, 75, 0.04)`; unresolved row: `rgba(212, 97, 75, 0.04)`
 
 **Status → colour mapping**, used consistently in every table, chip and node:
 
-| Company status | Colour |
-|---|---|
-| Active | `--good` |
-| Liquidation | `--bad` |
+| Company status    | Colour      |
+| ----------------- | ----------- |
+| Active            | `--good`    |
+| Liquidation       | `--bad`     |
 | Dissolved, closed | `--neutral` |
-| Anything else | `--warn` |
+| Anything else     | `--warn`    |
 
 ## Typography
 
 Two families, loaded from Google Fonts:
 
 ```html
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link
+  href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap"
+  rel="stylesheet"
+/>
 ```
 
 - **Space Grotesk** — all prose, headings, labels, button text.
@@ -117,35 +121,35 @@ Two families, loaded from Google Fonts:
 
 Scale as used:
 
-| Role | Size | Weight | Family | Notes |
-|---|---|---|---|---|
-| Page h1 (company / officer name) | 30px desktop, 24px mobile | 600 | Grotesk | `letter-spacing: -0.02em`, `line-height: 1.15` |
-| Section h1 (Search, Screening) | 22px | 600 | Grotesk | `letter-spacing: -0.015em` |
-| Card title (charge holder, PSC name) | 15px | 600 | Grotesk | |
-| Row title | 14px | 500 | Grotesk | 13.5px in denser tables |
-| Body / table value | 13px | 400 | Grotesk | |
-| Secondary line | 12.5px | 400 | Grotesk | colour `--muted` |
-| Meta / caption | 12px, 11.5px | 400 | Grotesk | |
-| **Panel label** | 9.5px | 400 | **Mono** | `letter-spacing: 0.14em`, `text-transform: uppercase`, colour `--muted` |
-| **Chip / badge** | 9.5px | 400 | **Mono** | `letter-spacing: 0.1em`, uppercase |
-| **Field micro-label** | 9px | 400 | **Mono** | `letter-spacing: 0.12em`, uppercase, colour `--faint` |
-| Score, large numeral | 24px (band), 20–22px (factor/stat) | 700 | Mono | |
-| Score, table | 13px | 700 | Mono | |
-| Date / number in a row | 12.5px | 400 | Mono | |
+| Role                                 | Size                               | Weight | Family   | Notes                                                                   |
+| ------------------------------------ | ---------------------------------- | ------ | -------- | ----------------------------------------------------------------------- |
+| Page h1 (company / officer name)     | 30px desktop, 24px mobile          | 600    | Grotesk  | `letter-spacing: -0.02em`, `line-height: 1.15`                          |
+| Section h1 (Search, Screening)       | 22px                               | 600    | Grotesk  | `letter-spacing: -0.015em`                                              |
+| Card title (charge holder, PSC name) | 15px                               | 600    | Grotesk  |                                                                         |
+| Row title                            | 14px                               | 500    | Grotesk  | 13.5px in denser tables                                                 |
+| Body / table value                   | 13px                               | 400    | Grotesk  |                                                                         |
+| Secondary line                       | 12.5px                             | 400    | Grotesk  | colour `--muted`                                                        |
+| Meta / caption                       | 12px, 11.5px                       | 400    | Grotesk  |                                                                         |
+| **Panel label**                      | 9.5px                              | 400    | **Mono** | `letter-spacing: 0.14em`, `text-transform: uppercase`, colour `--muted` |
+| **Chip / badge**                     | 9.5px                              | 400    | **Mono** | `letter-spacing: 0.1em`, uppercase                                      |
+| **Field micro-label**                | 9px                                | 400    | **Mono** | `letter-spacing: 0.12em`, uppercase, colour `--faint`                   |
+| Score, large numeral                 | 24px (band), 20–22px (factor/stat) | 700    | Mono     |                                                                         |
+| Score, table                         | 13px                               | 700    | Mono     |                                                                         |
+| Date / number in a row               | 12.5px                             | 400    | Mono     |                                                                         |
 
 Body copy that wraps gets `text-wrap: pretty`.
 
 ## Radius
 
-| Value | Used for |
-|---|---|
-| 4px | chips, badges, checkboxes |
-| 5px | segmented-control items, small chips |
-| 6px | buttons, inputs, tabs (top corners only: `6px 6px 0 0`) |
-| 7px | segmented-control containers, rail items, legend, avatars on corporate PSCs |
-| 8px | panels, risk band |
-| 10px | login card |
-| 50% | officer/person avatars, graph nodes, status dots |
+| Value | Used for                                                                    |
+| ----- | --------------------------------------------------------------------------- |
+| 4px   | chips, badges, checkboxes                                                   |
+| 5px   | segmented-control items, small chips                                        |
+| 6px   | buttons, inputs, tabs (top corners only: `6px 6px 0 0`)                     |
+| 7px   | segmented-control containers, rail items, legend, avatars on corporate PSCs |
+| 8px   | panels, risk band                                                           |
+| 10px  | login card                                                                  |
+| 50%   | officer/person avatars, graph nodes, status dots                            |
 
 ## Spacing and sizing
 
@@ -165,8 +169,20 @@ No shadows anywhere except the login CTA focus ring (`0 0 0 3px rgba(75, 184, 21
 Two, both already needed:
 
 ```css
-@keyframes spin  { to { transform: rotate(360deg); } }
-@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
 ```
 
 `spin` on loading spinners at `0.9s linear infinite`. `pulse` on text cursors and skeleton rows at `1.1s` / `1.5s ease-in-out infinite`.
@@ -177,19 +193,19 @@ Two, both already needed:
 
 The current app has **no router**. Add one — `react-router-dom` v6 or v7 — and delete the `pushState` URL faking in `App.jsx` (the two `useEffect` blocks handling `?company=`) along with the `currentView` / `activeTab` string state in `RiskDashboard.jsx`.
 
-| Route | Screen |
-|---|---|
-| `/` | Search |
-| `/company/:number` | redirect → `/company/:number/overview` |
-| `/company/:number/overview` | Company · Overview |
-| `/company/:number/filings` | Company · Filings |
-| `/company/:number/charges` | Company · Charges |
-| `/company/:number/officers` | Company · Officers |
-| `/company/:number/ownership` | Company · Ownership |
-| `/company/:number/network` | Company · Network |
-| `/officer/:officerId` | Officer profile |
-| `/screening/new` | Screening · build list |
-| `/screening/:runId` | Screening · results |
+| Route                        | Screen                                 |
+| ---------------------------- | -------------------------------------- |
+| `/`                          | Search                                 |
+| `/company/:number`           | redirect → `/company/:number/overview` |
+| `/company/:number/overview`  | Company · Overview                     |
+| `/company/:number/filings`   | Company · Filings                      |
+| `/company/:number/charges`   | Company · Charges                      |
+| `/company/:number/officers`  | Company · Officers                     |
+| `/company/:number/ownership` | Company · Ownership                    |
+| `/company/:number/network`   | Company · Network                      |
+| `/officer/:officerId`        | Officer profile                        |
+| `/screening/new`             | Screening · build list                 |
+| `/screening/:runId`          | Screening · results                    |
 
 **Requirements this fixes, and must be verified:** browser Back closes a company page and returns to search; Back moves between company tabs; a company URL is shareable and deep-loads; Back from an officer profile returns to the company page it was opened from.
 
@@ -245,11 +261,11 @@ Full-viewport centred, `--canvas` background, `24px` padding. Content `max-width
 
 - Wordmark above the card: `34×34px` accent mark + "Compendium" 20px/600, `11px` gap, `30px` bottom margin.
 - Card: `--surface`, `1px solid var(--border)`, `10px` radius.
-  - Body `22px 24px 24px`. Heading "Restricted access" 17px/600. Sub-copy 13.5px `--muted`, `line-height: 1.55`, `22px` bottom margin: *"This instance is private. Enter the access code to continue."*
+  - Body `22px 24px 24px`. Heading "Restricted access" 17px/600. Sub-copy 13.5px `--muted`, `line-height: 1.55`, `22px` bottom margin: _"This instance is private. Enter the access code to continue."_
   - Field label: Mono 9.5px uppercase `--dim`, "Access code".
   - Input `42px`, `--panel-head`, `--border-focus` border, `6px` radius, focus ring `0 0 0 3px rgba(75,184,212,0.1)`. `lock` icon `15px` `--dim`. Masked value renders Mono 15px with `letter-spacing: 0.28em`.
   - CTA: full width, `42px`, `--accent` fill, `--accent-ink` text, 14px/600, `arrow-right` icon `14px`.
-  - Footer strip: `13px 24px`, `#0f1216` background, `1px solid var(--border)` top border, 12px `--dim`: *"The gate is convenience only — it does not protect the API proxy behind it."*
+  - Footer strip: `13px 24px`, `#0f1216` background, `1px solid var(--border)` top border, 12px `--dim`: _"The gate is convenience only — it does not protect the API proxy behind it."_
 - Error state: input border `--bad`, message below in `--bad` 12.5px.
 
 ## 2. Search
@@ -279,8 +295,8 @@ gap: 14px; align-items: center
 ```
 
 - Col 1: company name 14px/500, then a status chip inline; second line Mono 12px number `·` dot `·` address, truncating.
-- Col 2 *(desktop)*: incorporation date, Mono 12.5px `--muted`.
-- Col 3 *(desktop)*: risk score — `40×4px` track with a coloured fill, then the score Mono 13px/700 in the same colour.
+- Col 2 _(desktop)_: incorporation date, Mono 12.5px `--muted`.
+- Col 3 _(desktop)_: risk score — `40×4px` track with a coloured fill, then the score Mono 13px/700 in the same colour.
 - Col 4: `chevron-right` 14px `--faintest`.
 - Footer: "Showing 5 of 14", Mono 11px `--faint`.
 
@@ -297,6 +313,7 @@ A shared header + tab rail, then per-tab content. All six tabs share the header;
 **Identity block.** Status chip (`22px` high, `9px` padding, `5px` radius, `--good-tint` background, `1px solid rgba(87,185,138,0.28)`, Mono 10px uppercase `--good`), then Mono 12px `--muted` company number, then a `12px` `copy` icon. Below: h1 30px/600 `letter-spacing: -0.02em`. Below that, a metadata row 13px `--muted` with `3px` round dot separators: company type · `Incorporated` + Mono date in `#c3c8d0` · locality.
 
 **Actions**, top-right, `8px` gap, `32px` high, `6px` radius:
+
 - **Export** — `--accent` fill, `--accent-ink`, 13px/600, `download` icon. Produces the CSV the current app produces.
 - **Companies House** — `--panel-head` fill, `--border-strong` border, `--text-3`, `external-link` icon. Links to `find-and-update.company-information.service.gov.uk/company/{n}`. Label text hidden on mobile, icon only.
 
@@ -307,12 +324,13 @@ desktop  grid-template-columns: 230px 1fr    (vertical divider between cells)
 mobile   grid-template-columns: 1fr          (horizontal divider)
 ```
 
-*Gauge cell* — `17px 19px` padding, `--band` background, `16px` gap.
+_Gauge cell_ — `17px 19px` padding, `--band` background, `16px` gap.
+
 - Ring: `74×74px` SVG, `viewBox="0 0 100 100"`, `transform: rotate(-90deg)`. Track `<circle r="42" stroke="#22272f" stroke-width="10">`. Fill same geometry, `stroke-linecap="round"`, colour by band, `stroke-dasharray="{score/100 × 263.9} 263.9"` (circumference of r=42 is 263.9).
 - Centred over it: score, Mono 24px/700.
 - Beside: Mono 9.5px uppercase `--dim` "RISK SCORE"; band label 19px/600 in the band colour; Mono 11px `--dim` `32 / 100`.
 
-*Factor cells* — desktop `grid-template-columns: repeat(5, 1fr)`, each `14px 15px` with a `1px solid var(--border)` right border. Per cell: Mono 9.5px uppercase `--dim` label; the points as Mono 20px/700 in the factor colour with a Mono 11px `--faint` `/max` suffix; a `3px` bar; then a 11.5px `--muted` detail sentence.
+_Factor cells_ — desktop `grid-template-columns: repeat(5, 1fr)`, each `14px 15px` with a `1px solid var(--border)` right border. Per cell: Mono 9.5px uppercase `--dim` label; the points as Mono 20px/700 in the factor colour with a Mono 11px `--faint` `/max` suffix; a `3px` bar; then a 11.5px `--muted` detail sentence.
 
 **On mobile the five cells become rows** inside `6px 16px 12px` padding: label (Mono 9.5px, flex 1) · `52×3px` bar · `points/max` right-aligned in a `42px` column, with the detail sentence on a second line at 12px.
 
@@ -352,6 +370,7 @@ mobile   grid-template-columns: 1fr 14px
 > Keep the existing behaviour from `FilingHistory.jsx`: fetch everything with `category: ''` and filter client-side, ignoring the server's `category` param. The comment block in that file explains why — the shared `allFilings` cache depends on it.
 
 **Selection bar** (visible when anything is selected). `10px 14px`, `1px solid var(--border-focus)`, `7px` radius, `rgba(75,184,212,0.07)` background.
+
 - Left: a `16px` checked box (`--accent` fill, `--accent-ink` tick at `stroke-width: 3.4`), then `3 selected · 23 pages` (count Mono 700, suffix `--muted`), then an accent link "Select all 892 with documents".
 - Right: "Clear" in `--muted`, then a `30px` `--accent` **Download ZIP** button.
 
@@ -384,6 +403,7 @@ gap: 14px; align-items: start; padding: 14px 16px
 **Status test:** `c.status?.includes('satisfied')` — the API returns both `satisfied` and `fully-satisfied`. Existing gotcha, do not regress it.
 
 One panel per charge:
+
 - Header `14px 16px`, `--panel-head`: holder name 15px/600 (from `persons_entitled[].name`, falling back to `classification.description`) + status chip; right, a ghost button `MR01 · 8pp` with a `download` icon.
 - Body: `grid-template-columns: 300px 1fr` desktop, `1fr` mobile.
   - Left: four Mono label/value rows, `7px 0` — Charge code, Created, Delivered, and either Satisfied or "Outstanding since".
@@ -399,15 +419,16 @@ Card grid: `repeat(auto-fill, minmax(330px, 1fr))` desktop, `1fr` mobile, `12px`
 2. A `1fr 1fr` grid of four fields, each a Mono 9px uppercase `--faint` micro-label over its value: Appointed, Resigned, Occupation, Born. Dates and the birth year are Mono; occupation is not. **Born is year only** — the API gives month and year, never a full date.
 3. Nationality + residence 12.5px `--muted`, and an accent `{n} other` link with a chevron to that officer's profile.
 
-### 7. Ownership *(new)*
+### 7. Ownership _(new)_
 
 Built on `/api/company/:n/psc`, already proxied and previously unused.
 
-Intro copy 13px `--muted`, `max-width: 620px`: *"Persons with significant control — who actually owns and controls the company, as notified to the register. Percentages are declared in bands, not exact figures."* Filter control `All 3` / `Active 2` / `Ceased 1` from the list envelope's `active_count` / `ceased_count`.
+Intro copy 13px `--muted`, `max-width: 620px`: _"Persons with significant control — who actually owns and controls the company, as notified to the register. Percentages are declared in bands, not exact figures."_ Filter control `All 3` / `Active 2` / `Ceased 1` from the list envelope's `active_count` / `ceased_count`.
 
 One panel per PSC.
 
 **Header** `14px 16px`, `--panel-head`, `align-items: center` desktop / `flex-start` mobile, `flex-wrap: wrap`:
+
 - Avatar `34px`, Mono 12px/700 initials. **`50%` radius for individuals, `7px` for corporate entities** — the shape carries the `kind`.
 - Name 15px/600; a `kind` chip (`--raised`/`--muted`): "Individual" or "Corporate entity"; a state chip: **Active** (`--good`) or **Ceased** (`--neutral`).
 - Meta line 12.5px `--muted`: `British · resident England · born Aug 1974` for individuals, `Registered in England and Wales · 07741205` for entities.
@@ -415,29 +436,29 @@ One panel per PSC.
 
 **Body** `grid-template-columns: 1fr 320px` desktop, `1fr` mobile.
 
-*Left — Nature of control.* Mono 9.5px label, then a row per entry in `natures_of_control`: human-readable label 13px `--text-2` (flex 1) · `74×5px` bar · the **declared band** right-aligned in a `62px` Mono 11.5px/500 column.
+_Left — Nature of control._ Mono 9.5px label, then a row per entry in `natures_of_control`: human-readable label 13px `--text-2` (flex 1) · `74×5px` bar · the **declared band** right-aligned in a `62px` Mono 11.5px/500 column.
 
 Render bands, never invented precision:
 
-| API value | Label | Bar fill |
-|---|---|---|
-| `…-25-to-50-percent` | `25–50%` | 37% |
-| `…-50-to-75-percent` | `50–75%` | 62% |
-| `…-75-to-100-percent` | `75–100%` | 100% |
-| `right-to-appoint-and-remove-directors` | `Absolute` | 100% |
+| API value                               | Label      | Bar fill |
+| --------------------------------------- | ---------- | -------- |
+| `…-25-to-50-percent`                    | `25–50%`   | 37%      |
+| `…-50-to-75-percent`                    | `50–75%`   | 62%      |
+| `…-75-to-100-percent`                   | `75–100%`  | 100%     |
+| `right-to-appoint-and-remove-directors` | `Absolute` | 100%     |
 
 Bar and label colour follow the band: 25–50 `--good`, 50–75 `--warn`, 75–100 and Absolute `--bad`. **Every entry on a ceased PSC is `--neutral`** regardless of band.
 
-*Right.* For corporate entities, an "Identification" block — four Mono label/value rows from `identification`: Legal form, Governing law, Place registered, Registration number. For individuals, an "Also an officer" block: a `9px 11px` `--band` card with a `24px` avatar, a line like "Director since 14 Mar 2013", and a chevron to that officer's profile. The register does not join PSCs to officers, so this is a name match — only render it on a confident match.
+_Right._ For corporate entities, an "Identification" block — four Mono label/value rows from `identification`: Legal form, Governing law, Place registered, Registration number. For individuals, an "Also an officer" block: a `9px 11px` `--band` card with a `24px` avatar, a line like "Director since 14 Mar 2013", and a chevron to that officer's profile. The register does not join PSCs to officers, so this is a name match — only render it on a confident match.
 
 **Register statements** panel at the bottom: label/value rows for the PSC statement and where the register is kept. Populate from `/company/{n}/persons-with-significant-control-statements` for companies that file a statement instead of naming a PSC; the prototype shows placeholder copy.
 
-### 8. Network *(new)*
+### 8. Network _(new)_
 
 Intro copy differs by viewport — desktop mentions ring size, mobile does not, because mobile has no rings:
 
-- Desktop: *"Every company the five officers of Northgate Millworks also hold appointments at. Ring size is that company's risk score."*
-- Mobile: *"Every company the five officers of Northgate Millworks also hold appointments at, grouped by officer."*
+- Desktop: _"Every company the five officers of Northgate Millworks also hold appointments at. Ring size is that company's risk score."_
+- Mobile: _"Every company the five officers of Northgate Millworks also hold appointments at, grouped by officer."_
 
 Right-aligned Mono 10.5px `--faint` cost readout: `5 officers · 24 requests`. **A 2-hop toggle was designed and deliberately cut** — it multiplies into hundreds of requests. Do not reinstate it without an explicit opt-in and a shown request count.
 
@@ -447,11 +468,11 @@ Edges: one absolutely-positioned SVG filling the container, `viewBox="0 0 100 10
 
 Nodes: absolutely positioned at percentage coordinates, `transform: translate(-50%, -50%)`, `130px` wide, centred column, `6px` gap — a circle above a 10.5px centred label.
 
-| Node | Size | Fill | Ring | Badge |
-|---|---|---|---|---|
-| Subject company | `58px` | `--accent` | `#7fd0e5` | score, Mono 17px/700 `--accent-ink` |
-| Officer | `38px` | `--raised` | `--muted` | initials, Mono 11px/700 |
-| Linked company | `34px`, or `44px` if score ≥ 60 | `--raised` | score colour | score, Mono 12px/700 |
+| Node            | Size                            | Fill       | Ring         | Badge                               |
+| --------------- | ------------------------------- | ---------- | ------------ | ----------------------------------- |
+| Subject company | `58px`                          | `--accent` | `#7fd0e5`    | score, Mono 17px/700 `--accent-ink` |
+| Officer         | `38px`                          | `--raised` | `--muted`    | initials, Mono 11px/700             |
+| Linked company  | `34px`, or `44px` if score ≥ 60 | `--raised` | score colour | score, Mono 12px/700                |
 
 Desktop positions (`left%`, `top%`): subject `50,44`; officers `26,26` · `26,74` · `74,26` · `74,74` · `50,88`; linked companies `8,10` · `8,46` · `8,86` · `92,10` · `92,46` · `92,86`.
 
@@ -487,7 +508,7 @@ mobile   grid-template-columns: 1fr 14px
 
 Company name 14px/500 — with an accent `--accent-tint` "Current view" chip when it matches the company the profile was opened from — over Mono 12px number · dot · role. Then Mono appointed date over `to {resigned}` or `present`; a state chip; a score bar + value; chevron.
 
-**Documents naming this officer** panel. Header label plus a 12px `--dim` explanation: *"Matched from the cached filing history of Northgate Millworks by surname and forename."* Rows `13px 16px`, wrapping: a Mono document-type chip · title 13.5px/500 over a 12px `--muted` subtitle · Mono 12px date · a `28px` ghost PDF button.
+**Documents naming this officer** panel. Header label plus a 12px `--dim` explanation: _"Matched from the cached filing history of Northgate Millworks by surname and forename."_ Rows `13px 16px`, wrapping: a Mono document-type chip · title 13.5px/500 over a 12px `--muted` subtitle · Mono 12px date · a `28px` ghost PDF button.
 
 > Keep the existing name-matching logic in `OfficerProfile.jsx` — mandatory surname match plus at least one significant forename. It is deliberately conservative and the copy above tells the user it is a match, not a guarantee.
 
@@ -497,15 +518,15 @@ Company name 14px/500 — with an accent `--accent-tint` "Current view" chip whe
 
 `/screening/new`. Replaces the `mode === 'bulk'` branch in `App.jsx`. `18px` gap.
 
-Heading "New screening list" 22px/600; sub *"Paste, drop or search. Every line is resolved to a real company before anything runs."*
+Heading "New screening list" 22px/600; sub _"Paste, drop or search. Every line is resolved to a real company before anything runs."_
 
 **Two input panels**, `1fr 1fr` desktop / `1fr` mobile, `14px` gap.
 
-*Paste panel* — `1px dashed var(--border-focus)`, `8px` radius, `rgba(75,184,212,0.04)` background, `18px 18px 14px`. Mono 9.5px uppercase `--accent` label "PASTE A LIST" with a `15px` `list` icon. Textarea styled as Mono 12.5px, `line-height: 1.85`, `--text-3`, `min-height: 108px`, with a pulsing accent caret. Footer above a `1px solid var(--border)` rule: 12px `--dim` *"Names, numbers, commas, tabs or newlines — all fine."* and an accent "or drop a CSV" affordance with a `download` icon.
+_Paste panel_ — `1px dashed var(--border-focus)`, `8px` radius, `rgba(75,184,212,0.04)` background, `18px 18px 14px`. Mono 9.5px uppercase `--accent` label "PASTE A LIST" with a `15px` `list` icon. Textarea styled as Mono 12.5px, `line-height: 1.85`, `--text-3`, `min-height: 108px`, with a pulsing accent caret. Footer above a `1px solid var(--border)` rule: 12px `--dim` _"Names, numbers, commas, tabs or newlines — all fine."_ and an accent "or drop a CSV" affordance with a `download` icon.
 
 Accept a paste or drop and split on newlines, commas and tabs. This replaces the current `handleBulkInputChange`, which split on `/[\n,]+/` and immediately converted fragments to chips with no verification.
 
-*Search panel* — `--surface`, `1px solid var(--border)`, `18px`. Mono label "OR ADD ONE AT A TIME". A `36px` input, then a typeahead list in a `--band` panel with `--border-strong` border: rows `10px 12px` with a `15px` `plus`-in-a-box add control, name 13px/500 over Mono 11px `{number} · {place}`, and a status chip. First row highlighted `rgba(75,184,212,0.06)`.
+_Search panel_ — `--surface`, `1px solid var(--border)`, `18px`. Mono label "OR ADD ONE AT A TIME". A `36px` input, then a typeahead list in a `--band` panel with `--border-strong` border: rows `10px 12px` with a `15px` `plus`-in-a-box add control, name 13px/500 over Mono 11px `{number} · {place}`, and a status chip. First row highlighted `rgba(75,184,212,0.06)`.
 
 **Resolution table.** The core of the improvement. Header `12px 16px` with the line count and three Mono 11px legend counts, each with a `7px` dot: `3 matched` (`--good`), `1 ambiguous` (`--warn`), `1 not found` (`--bad`).
 
@@ -516,21 +537,22 @@ gap: 14px; padding: 13px 16px
 ```
 
 - Col 1: the raw input line, Mono 12.5px `--dim`, truncated.
-- Col 2 *(desktop)*: a `13px` `arrow-right` in `#3a414b`.
+- Col 2 _(desktop)_: a `13px` `arrow-right` in `#3a414b`.
 - Col 3: the resolved company 13.5px/500 + a state chip, over a Mono 11.5px `--muted` reason line.
 - Col 4: a contextual action, right-aligned, 12.5px.
 - Col 5: a `13px` `x` remove control.
 
 Four states:
 
-| State | Chip | Row background | Reason line | Action |
-|---|---|---|---|---|
-| Matched | `--good` | none | `08472913 · Sheffield · inc. 2013 · exact name match` | "Change" (`--muted`) |
-| Duplicate | `--neutral` | none | `08472913 · matched by registration number` | "Remove" (accent) |
-| Ambiguous | `--warn` | `rgba(209,154,75,0.04)` | `No exact match — closest are shown below` | "Search instead" (accent) |
-| Not found | `--bad` | `rgba(212,97,75,0.04)` | `Nothing within edit distance 3 — check the spelling` | "Search" (accent) |
+| State     | Chip        | Row background          | Reason line                                           | Action                    |
+| --------- | ----------- | ----------------------- | ----------------------------------------------------- | ------------------------- |
+| Matched   | `--good`    | none                    | `08472913 · Sheffield · inc. 2013 · exact name match` | "Change" (`--muted`)      |
+| Duplicate | `--neutral` | none                    | `08472913 · matched by registration number`           | "Remove" (accent)         |
+| Ambiguous | `--warn`    | `rgba(209,154,75,0.04)` | `No exact match — closest are shown below`            | "Search instead" (accent) |
+| Not found | `--bad`     | `rgba(212,97,75,0.04)`  | `Nothing within edit distance 3 — check the spelling` | "Search" (accent)         |
 
 Matching rules to implement:
+
 1. An input matching `/^[A-Z0-9]{6,8}$/` is treated as a registration number and resolved via `/api/company/{n}` directly.
 2. Otherwise `/api/search?q=` and compare normalised names (case-folded, punctuation and suffixes like `LIMITED` / `LTD` stripped). An exact normalised match on exactly one result → **Matched**.
 3. Multiple close matches, or a best match below threshold → **Ambiguous**.
@@ -539,7 +561,7 @@ Matching rules to implement:
 
 **Ambiguous rows expand inline.** A `--band` panel, `--border-strong`, `6px` radius, inset `0 16px 13px`. Header `9px 12px`, Mono 9.5px uppercase `--warn`: "PICK THE RIGHT ONE". Then radio rows `10px 12px`: a `14px` circle (`--accent` border and `6px` accent fill when selected, `#3a414b` and transparent when not), name 13px, Mono 11px `{number} · {place} · inc. {year}`, status chip.
 
-**Footer.** 12.5px `--muted` *"Unresolved lines are skipped, not guessed."*, then Mono 11px `4 ready · ~16 requests` and a `34px` `--accent` CTA **Screen 4 companies** with an `arrow-right` icon. The request estimate is `4 × resolved count`.
+**Footer.** 12.5px `--muted` _"Unresolved lines are skipped, not guessed."_, then Mono 11px `4 ready · ~16 requests` and a `34px` `--accent` CTA **Screen 4 companies** with an `arrow-right` icon. The request estimate is `4 × resolved count`.
 
 ## 11. Screening · results
 
@@ -605,29 +627,29 @@ Along with `.glass-panel`, `.toggle-group`, `.toggle-btn`, `.badge-*`, and the `
 
 What changes below 768px:
 
-| Aspect | Desktop | Mobile |
-|---|---|---|
-| Navigation | 60px icon rail | bottom tab bar, wordmark into the top bar |
-| Page gutter | 22px | 16px |
-| Page h1 | 30px | 24px |
-| Two-column panel grids | `1fr 1fr` | `1fr` |
-| Risk band | `230px 1fr`, 5 factor cells across | stacked, factors as rows |
-| Band divider | vertical, `border-right` | horizontal, `border-bottom` |
-| Metadata rows with `·` dots | `row`, 12px gap, dots shown | `column`, 3px gap, **dots removed** |
-| Table middle columns | shown | dropped to name + key metric + chevron |
-| Officer cards | `auto-fill minmax(330px, 1fr)` | `1fr` |
-| Charge body | `300px 1fr` | `1fr` |
-| PSC body | `1fr 320px` | `1fr` |
-| PSC header date | inline right | `width: 100%`, own line, left-aligned |
-| Filing row meta | columns 3 and 4 | third line inside the title column |
-| Network | radial graph + overlay-free legend | grouped list, legend hidden |
-| `⌘K` hint, "searching" label, CH button label | shown | hidden |
-| Stat cards | `repeat(4, 1fr)` | `1fr 1fr` |
+| Aspect                                        | Desktop                            | Mobile                                    |
+| --------------------------------------------- | ---------------------------------- | ----------------------------------------- |
+| Navigation                                    | 60px icon rail                     | bottom tab bar, wordmark into the top bar |
+| Page gutter                                   | 22px                               | 16px                                      |
+| Page h1                                       | 30px                               | 24px                                      |
+| Two-column panel grids                        | `1fr 1fr`                          | `1fr`                                     |
+| Risk band                                     | `230px 1fr`, 5 factor cells across | stacked, factors as rows                  |
+| Band divider                                  | vertical, `border-right`           | horizontal, `border-bottom`               |
+| Metadata rows with `·` dots                   | `row`, 12px gap, dots shown        | `column`, 3px gap, **dots removed**       |
+| Table middle columns                          | shown                              | dropped to name + key metric + chevron    |
+| Officer cards                                 | `auto-fill minmax(330px, 1fr)`     | `1fr`                                     |
+| Charge body                                   | `300px 1fr`                        | `1fr`                                     |
+| PSC body                                      | `1fr 320px`                        | `1fr`                                     |
+| PSC header date                               | inline right                       | `width: 100%`, own line, left-aligned     |
+| Filing row meta                               | columns 3 and 4                    | third line inside the title column        |
+| Network                                       | radial graph + overlay-free legend | grouped list, legend hidden               |
+| `⌘K` hint, "searching" label, CH button label | shown                              | hidden                                    |
+| Stat cards                                    | `repeat(4, 1fr)`                   | `1fr 1fr`                                 |
 
 **Two rules that are easy to get wrong:**
 
 1. Any horizontally scrolling row (tab rail, category chips) needs `scrollbar-width: none` and `-ms-overflow-style: none`. Without it the scrollbar renders on top of the labels at narrow widths and cuts the text mid-glyph.
-2. Dot separators must be *removed*, not wrapped. A `flex-wrap` row of `text · text · text` leaves orphaned dots at line ends. Switch the container to `column` and drop the dot elements.
+2. Dot separators must be _removed_, not wrapped. A `flex-wrap` row of `text · text · text` leaves orphaned dots at line ends. Switch the container to `column` and drop the dot elements.
 
 ---
 
@@ -670,28 +692,28 @@ Two existing traps, both still relevant:
 
 Suggested mapping onto the existing `client/src/` tree. Adjust to taste, but the split matters: the current `App.jsx` (686 lines) and `RiskDashboard.jsx` (605 lines) both do far too much.
 
-| New | Replaces / from |
-|---|---|
-| `App.jsx` | router + auth gate only. Strip the search, bulk, results and modal logic out. |
-| `components/AppShell.jsx` | new — rail, top bar, breadcrumb, bottom tabs |
-| `pages/SearchPage.jsx` | the `mode === 'single'` branch of `App.jsx` |
-| `components/ResultRow.jsx` | replaces `CompanyCard.jsx` and `DirectorCard.jsx` |
-| `pages/CompanyPage.jsx` | `RiskDashboard.jsx` — header, risk band, tab rail, data fetching |
-| `components/RiskBand.jsx` | new — gauge + factor cells / rows |
-| `components/tabs/OverviewTab.jsx` | the `activeTab === 'overview'` branch |
-| `components/tabs/FilingsTab.jsx` | `FilingHistory.jsx` |
-| `components/tabs/ChargesTab.jsx` | `ChargesList.jsx` |
-| `components/tabs/OfficersTab.jsx` | the officers grid in `RiskDashboard.jsx` |
-| `components/tabs/OwnershipTab.jsx` | **new** — PSC |
-| `components/tabs/NetworkTab.jsx` | **new** — graph + grouped list |
-| `pages/OfficerPage.jsx` | `OfficerProfile.jsx` |
-| `pages/ScreeningNewPage.jsx` | the `mode === 'bulk'` branch of `App.jsx` |
-| `pages/ScreeningResultsPage.jsx` | the bulk results grid + `exportToCSV` |
-| `lib/riskScore.js` | **new** — see `RISK-MODEL.md` |
-| `lib/formatFiling.js` | **new** — consolidates the duplicated `formatFiling` / `formatDescription` |
-| `lib/officerId.js` | **new** — normalises the two ID extraction paths |
-| `components/Icon.jsx` | small wrapper over `lucide-react` |
-| `ErrorBoundary.jsx` | unchanged, applied per tab panel |
+| New                                | Replaces / from                                                               |
+| ---------------------------------- | ----------------------------------------------------------------------------- |
+| `App.jsx`                          | router + auth gate only. Strip the search, bulk, results and modal logic out. |
+| `components/AppShell.jsx`          | new — rail, top bar, breadcrumb, bottom tabs                                  |
+| `pages/SearchPage.jsx`             | the `mode === 'single'` branch of `App.jsx`                                   |
+| `components/ResultRow.jsx`         | replaces `CompanyCard.jsx` and `DirectorCard.jsx`                             |
+| `pages/CompanyPage.jsx`            | `RiskDashboard.jsx` — header, risk band, tab rail, data fetching              |
+| `components/RiskBand.jsx`          | new — gauge + factor cells / rows                                             |
+| `components/tabs/OverviewTab.jsx`  | the `activeTab === 'overview'` branch                                         |
+| `components/tabs/FilingsTab.jsx`   | `FilingHistory.jsx`                                                           |
+| `components/tabs/ChargesTab.jsx`   | `ChargesList.jsx`                                                             |
+| `components/tabs/OfficersTab.jsx`  | the officers grid in `RiskDashboard.jsx`                                      |
+| `components/tabs/OwnershipTab.jsx` | **new** — PSC                                                                 |
+| `components/tabs/NetworkTab.jsx`   | **new** — graph + grouped list                                                |
+| `pages/OfficerPage.jsx`            | `OfficerProfile.jsx`                                                          |
+| `pages/ScreeningNewPage.jsx`       | the `mode === 'bulk'` branch of `App.jsx`                                     |
+| `pages/ScreeningResultsPage.jsx`   | the bulk results grid + `exportToCSV`                                         |
+| `lib/riskScore.js`                 | **new** — see `RISK-MODEL.md`                                                 |
+| `lib/formatFiling.js`              | **new** — consolidates the duplicated `formatFiling` / `formatDescription`    |
+| `lib/officerId.js`                 | **new** — normalises the two ID extraction paths                              |
+| `components/Icon.jsx`              | small wrapper over `lucide-react`                                             |
+| `ErrorBoundary.jsx`                | unchanged, applied per tab panel                                              |
 
 **Retire:** `CompanyCard.jsx`, `DirectorCard.jsx` (and `CompanyCard.test.jsx` — write a `ResultRow` test in its place).
 
@@ -726,16 +748,16 @@ Standard lucide attributes throughout: `fill="none"`, `stroke="currentColor"`, `
 
 # Files in this bundle
 
-| File | What it is |
-|---|---|
-| `README.md` | this spec |
-| `RISK-MODEL.md` | the scoring algorithm — factors, weights, thresholds, derivation rules, cost |
-| `API-AUDIT.md` | endpoint-by-endpoint feasibility, fan-out costs, data gaps, unused endpoints |
-| `SCREENSHOTS.md` | manifest mapping each screenshot to its screen |
-| `screenshots/` | 12 desktop + 5 mobile captures, harness hidden |
-| `Compendium.dc.html` | **the redesign.** Open in a browser; bottom bar switches screens, right button toggles viewport |
-| `Twilight Universe - Current.dc.html` | the existing app recreated from source, for comparison |
-| `icons/` | lucide SVGs, reference only — use `lucide-react` |
+| File                                  | What it is                                                                                      |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `README.md`                           | this spec                                                                                       |
+| `RISK-MODEL.md`                       | the scoring algorithm — factors, weights, thresholds, derivation rules, cost                    |
+| `API-AUDIT.md`                        | endpoint-by-endpoint feasibility, fan-out costs, data gaps, unused endpoints                    |
+| `SCREENSHOTS.md`                      | manifest mapping each screenshot to its screen                                                  |
+| `screenshots/`                        | 12 desktop + 5 mobile captures, harness hidden                                                  |
+| `Compendium.dc.html`                  | **the redesign.** Open in a browser; bottom bar switches screens, right button toggles viewport |
+| `Twilight Universe - Current.dc.html` | the existing app recreated from source, for comparison                                          |
+| `icons/`                              | lucide SVGs, reference only — use `lucide-react`                                                |
 
 The screenshots are viewport captures of the top of each screen. **Where a screenshot and the HTML disagree, the HTML is correct** — several screens run well below the fold.
 

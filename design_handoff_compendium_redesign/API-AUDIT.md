@@ -6,18 +6,18 @@ Every screen in this redesign was checked against the Companies House Public Dat
 
 ## Routes already in server.js
 
-| Client route | Upstream | Used by |
-|---|---|---|
-| `/api/search?q=` | `/search/companies` | Search, screening resolution |
-| `/api/search/officers?q=` | `/search/officers` | Search (officer mode) |
-| `/api/company/:n` | `/company/{n}` | Company header, particulars, risk |
-| `/api/company/:n/officers` | `/company/{n}/officers` | Officers tab, risk, network |
-| `/api/company/:n/insolvency` | `/company/{n}/insolvency` | Risk, overview |
-| `/api/company/:n/charges` | `/company/{n}/charges` | Charges tab, risk |
-| `/api/company/:n/filing-history` | `/company/{n}/filing-history` | Filings tab, punctuality, charge docs |
-| `/api/company/:n/psc` | `/company/{n}/persons-with-significant-control` | **Ownership tab (new)** |
-| `/api/officer/:id/appointments` | `/officers/{id}/appointments` | Officer profile, network |
-| `/api/document/:id/content` | document-api | PDF view, ZIP download |
+| Client route                     | Upstream                                        | Used by                               |
+| -------------------------------- | ----------------------------------------------- | ------------------------------------- |
+| `/api/search?q=`                 | `/search/companies`                             | Search, screening resolution          |
+| `/api/search/officers?q=`        | `/search/officers`                              | Search (officer mode)                 |
+| `/api/company/:n`                | `/company/{n}`                                  | Company header, particulars, risk     |
+| `/api/company/:n/officers`       | `/company/{n}/officers`                         | Officers tab, risk, network           |
+| `/api/company/:n/insolvency`     | `/company/{n}/insolvency`                       | Risk, overview                        |
+| `/api/company/:n/charges`        | `/company/{n}/charges`                          | Charges tab, risk                     |
+| `/api/company/:n/filing-history` | `/company/{n}/filing-history`                   | Filings tab, punctuality, charge docs |
+| `/api/company/:n/psc`            | `/company/{n}/persons-with-significant-control` | **Ownership tab (new)**               |
+| `/api/officer/:id/appointments`  | `/officers/{id}/appointments`                   | Officer profile, network              |
+| `/api/document/:id/content`      | document-api                                    | PDF view, ZIP download                |
 
 ## Fully supported — read straight from the API
 
@@ -35,28 +35,28 @@ Every screen in this redesign was checked against the Companies House Public Dat
 
 ## Supported, but computed client-side
 
-| Design element | How |
-|---|---|
-| Risk score and all five factors | Derived. Full spec in `RISK-MODEL.md`. |
-| `+5d vs deadline` badge on filings | Filing `date` minus (`description_values.made_up_date` + 9 months). Needs the 21-month first-accounts exception — see `RISK-MODEL.md`. |
-| `+3y 6m vs event date` badge | Filing `date` minus `description_values.termination_date` / `resignation_date`. |
-| Charge → PDF match | Match `charges[].charge_code` against `description_values.charge_number` on `category: 'mortgage'` filings. **This replaces the current date-matching in `ChargesList.findChargeDocument`, which silently finds nothing when dates do not line up.** |
-| "Small · unaudited" accounts category | "Small" from `accounts.last_accounts.type`; "unaudited" only from the accounts filing `description` string. |
-| Screening resolution states | Client-side comparison of `/search/companies` results against each input line. See README for the matching rules. |
-| Nature-of-control percentage bars | Rendered from the declared band in `natures_of_control` (e.g. `ownership-of-shares-50-to-75-percent`). **Bands only — never render an exact percentage, the register does not hold one.** |
-| Sorting, medians, bulk stats | All client-side over already-fetched results. |
-| Recent searches | `localStorage`. No API. |
+| Design element                        | How                                                                                                                                                                                                                                                  |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Risk score and all five factors       | Derived. Full spec in `RISK-MODEL.md`.                                                                                                                                                                                                               |
+| `+5d vs deadline` badge on filings    | Filing `date` minus (`description_values.made_up_date` + 9 months). Needs the 21-month first-accounts exception — see `RISK-MODEL.md`.                                                                                                               |
+| `+3y 6m vs event date` badge          | Filing `date` minus `description_values.termination_date` / `resignation_date`.                                                                                                                                                                      |
+| Charge → PDF match                    | Match `charges[].charge_code` against `description_values.charge_number` on `category: 'mortgage'` filings. **This replaces the current date-matching in `ChargesList.findChargeDocument`, which silently finds nothing when dates do not line up.** |
+| "Small · unaudited" accounts category | "Small" from `accounts.last_accounts.type`; "unaudited" only from the accounts filing `description` string.                                                                                                                                          |
+| Screening resolution states           | Client-side comparison of `/search/companies` results against each input line. See README for the matching rules.                                                                                                                                    |
+| Nature-of-control percentage bars     | Rendered from the declared band in `natures_of_control` (e.g. `ownership-of-shares-50-to-75-percent`). **Bands only — never render an exact percentage, the register does not hold one.**                                                            |
+| Sorting, medians, bulk stats          | All client-side over already-fetched results.                                                                                                                                                                                                        |
+| Recent searches                       | `localStorage`. No API.                                                                                                                                                                                                                              |
 
 ## Expensive — needs a fan-out budget
 
 Rate limit is **600 requests per 5 minutes**, self-imposed pagination sleeps already exist in the codebase (200ms in `FilingHistory`, 100ms in `ChargesList` and `OfficerProfile`). Keep them and extend the pattern to any new fan-out.
 
-| Feature | Requests | Mitigation |
-|---|---|---|
-| Risk score per search result | 4 × rows | Score lazily — on scroll into view, or on demand. Do not block first paint of the results table. |
-| Screening run, 20 companies | ~80 | Already surfaced in the UI as a progress readout. Sequential with a delay, not `Promise.all` over the whole list. |
-| Network tab | 5 officer calls + 4 × ~6 linked companies ≈ 29 | Shown in the UI as `5 officers · 24 requests`. Fetch officer appointments first, render the graph uncoloured, then fill in scores. |
-| Officer profile "highest linked risk" | 4 × appointments | Same lazy approach. |
+| Feature                               | Requests                                       | Mitigation                                                                                                                         |
+| ------------------------------------- | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Risk score per search result          | 4 × rows                                       | Score lazily — on scroll into view, or on demand. Do not block first paint of the results table.                                   |
+| Screening run, 20 companies           | ~80                                            | Already surfaced in the UI as a progress readout. Sequential with a delay, not `Promise.all` over the whole list.                  |
+| Network tab                           | 5 officer calls + 4 × ~6 linked companies ≈ 29 | Shown in the UI as `5 officers · 24 requests`. Fetch officer appointments first, render the graph uncoloured, then fill in scores. |
+| Officer profile "highest linked risk" | 4 × appointments                               | Same lazy approach.                                                                                                                |
 
 **A 2-hop network view was designed and then deliberately cut** — it multiplies into hundreds of requests. If it is ever added it must be explicit and opt-in, with the request count shown before it runs.
 
