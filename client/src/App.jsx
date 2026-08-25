@@ -65,6 +65,10 @@ function App() {
       const newUrl = `${window.location.pathname}`;
       window.history.pushState({ path: newUrl }, '', newUrl);
     }
+    // `isInitialLoad` is a read-at-run-time guard, not a trigger. Adding it re-runs
+    // this on the true -> false flip, which would strip a deep-linked ?company=
+    // from the URL before fetchCompanyByNumber has resolved.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedCompany]);
 
   const fetchCompanyByNumber = async (num) => {
@@ -562,8 +566,22 @@ function App() {
                 onClick={handleBulkSearch}
                 className="btn btn-primary"
                 disabled={searching || (bulkList.length === 0 && !bulkInput.trim())}
+                style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}
               >
-                {searching ? <Loader2 className="animate-spin" size={20} /> : 'Run Bulk Search'}
+                {searching ? (
+                  <>
+                    <Loader2 className="animate-spin" size={20} />
+                    {/* Bulk search fans out 4 requests per company, so this can
+                        run for a while -- show how far along it is. */}
+                    {bulkTotal > 0 && (
+                      <span>
+                        {bulkProgress} / {bulkTotal}
+                      </span>
+                    )}
+                  </>
+                ) : (
+                  'Run Bulk Search'
+                )}
               </button>
             </div>
           </div>

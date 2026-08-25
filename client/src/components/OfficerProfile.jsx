@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import { Building2, Calendar, Briefcase, ArrowLeft, Loader2, FileText } from 'lucide-react';
+import { formatFilingLine } from '../lib/formatFiling';
 
 const OfficerProfile = ({ officerId, officerName, companyNumber, onBack, cachedFilings }) => {
   const [appointments, setAppointments] = useState([]);
@@ -63,7 +64,7 @@ const OfficerProfile = ({ officerId, officerName, companyNumber, onBack, cachedF
               }
 
               return true;
-            } catch (err) {
+            } catch {
               return false;
             }
           });
@@ -127,76 +128,10 @@ const OfficerProfile = ({ officerId, officerName, companyNumber, onBack, cachedF
     return () => {
       isMounted = false;
     };
+    // `cachedFilings` is probed as a cache, not tracked as a trigger. Adding it
+    // re-runs this whenever RiskDashboard fills the shared cache, which loops.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [officerId, companyNumber, officerName]);
-
-  // Format filing description (Ported from FilingHistory.jsx)
-  const formatDescription = (filing) => {
-    try {
-      let title = typeof filing.description === 'string' ? filing.description : 'Document';
-      let subtitle = '';
-      const values = filing.description_values || {};
-
-      if (title.includes('accounts')) {
-        title = 'Accounts';
-        if (title.includes('micro-entity')) subtitle = 'Micro-entity';
-        else if (title.includes('small')) subtitle = 'Small Company';
-        else if (title.includes('full')) subtitle = 'Full Accounts';
-        else if (title.includes('dormant')) subtitle = 'Dormant';
-        else if (title.includes('group')) subtitle = 'Group';
-
-        if (values.made_up_date) {
-          subtitle += ` made up to ${values.made_up_date}`;
-        }
-      } else if (title.includes('confirmation-statement') || title.includes('annual-return')) {
-        title = 'Confirmation Statement';
-        if (values.made_up_date) {
-          subtitle = `Made up to ${values.made_up_date}`;
-        }
-      } else if (title.includes('incorporation')) {
-        title = 'Incorporation';
-        subtitle = 'Company incorporated';
-      } else if (title.includes('appoint-') || title.includes('appointment-')) {
-        title = 'Appointment';
-        const person = values.officer_name || 'Officer';
-        const role = title.includes('director')
-          ? 'Director'
-          : title.includes('secretary')
-            ? 'Secretary'
-            : title.includes('member')
-              ? 'Member'
-              : 'Officer';
-
-        subtitle = `Appointment of ${person} as a ${role}`;
-      } else if (title.includes('termination-') || title.includes('resignation-')) {
-        title = 'Termination';
-        const person = values.officer_name || 'Officer';
-        const role = title.includes('director')
-          ? 'Director'
-          : title.includes('secretary')
-            ? 'Secretary'
-            : title.includes('member')
-              ? 'Member'
-              : 'Officer';
-
-        subtitle = `Termination of appointment of ${person} as a ${role}`;
-      } else if (title.includes('change-person') || title.includes('change-details')) {
-        title = 'Change of Details';
-        const person = values.officer_name || 'Officer';
-        subtitle = `Update for ${person}`;
-      } else if (title.includes('address')) {
-        title = 'Address Change';
-        if (values.new_date) subtitle = `Changed on ${values.new_date}`;
-      } else {
-        // Fallback: Clean up kebab-case
-        title = title.replace(/-/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase());
-      }
-
-      // Return a readable string combining title and key info
-      return subtitle ? `${title} - ${subtitle}` : title;
-    } catch (e) {
-      return 'Document';
-    }
-  };
 
   // Safe String Helper
   const safeStr = (str) => (typeof str === 'string' || typeof str === 'number' ? str : '');
@@ -277,7 +212,7 @@ const OfficerProfile = ({ officerId, officerName, companyNumber, onBack, cachedF
                       }}
                     >
                       <div>
-                        <div style={{ fontWeight: 600 }}>{safeStr(formatDescription(doc))}</div>
+                        <div style={{ fontWeight: 600 }}>{safeStr(formatFilingLine(doc))}</div>
                         <div style={{ fontSize: '0.85rem', color: 'var(--secondary-color)' }}>
                           {safeStr(doc.date)}
                         </div>

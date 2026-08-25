@@ -340,6 +340,19 @@ const RiskDashboard = ({ company: initialCompany, onClose }) => {
                   />
                 ) : activeTab === 'charges' ? (
                   <ErrorBoundary>
+                    <h3
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '0.5rem',
+                        marginBottom: '1rem',
+                      }}
+                    >
+                      <FileText size={20} /> Charges ({charges.length})
+                      {charges.length > 0 && (
+                        <CopyButton text={getChargesList()} label="All Charges" />
+                      )}
+                    </h3>
                     <ChargesList
                       charges={charges}
                       companyNumber={company.company_number}

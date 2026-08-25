@@ -47,9 +47,11 @@ Nothing validates that the key exists — without it the server starts fine and 
 - **Routing is faked** via `window.history.pushState` on `?company=`. There's no `popstate` listener, so Back doesn't close the dashboard.
 - **The filings cache lives in `RiskDashboard`** as `allFilings` and is passed down to `FilingHistory`, `ChargesList`, and `OfficerProfile` as `cachedFilings`, with children filling it via `onFilingsFetched`. Each child also has its own fallback pagination loop. **If you add a consumer, thread both props** or you'll trigger a redundant full re-fetch of every filing.
 - `FilingHistory` deliberately fetches all filings with `category: ''` and filters client-side, ignoring the server's `category` param — see the comment block in that file before changing it.
-- `formatFiling` (`FilingHistory.jsx`) and `formatDescription` (`OfficerProfile.jsx`) are near-duplicates. Fix formatting bugs in both.
+- **Filing display text lives in `client/src/lib/formatFiling.js`** and is shared by `FilingHistory` (`formatFiling`, returns `{title, subtitle, tags}`) and `OfficerProfile` (`formatFilingLine`, the single-line variant). It used to be duplicated in both components and drifted; keep it in the one module. Inside it, `raw` is the original API description and `title` is the display label -- **sub-type checks must test `raw`**, since `title` is reassigned before they run. `formatFiling.test.js` pins this down.
 - `ChargesList.findChargeDocument` links a charge to its PDF by **date matching**, not ID, and silently finds nothing when dates don't line up.
 - The server has **no caching layer** despite what the README claims; caching is only the in-memory `allFilings` object, lost on modal close.
+
+Lint and tests are both clean (0 errors, 0 warnings). Keep them that way -- if an `exhaustive-deps` warning appears, check whether adding the dep causes a refetch loop before "fixing" it; the four existing suppressions are deliberate and each carries a comment explaining why.
 
 ## Style
 

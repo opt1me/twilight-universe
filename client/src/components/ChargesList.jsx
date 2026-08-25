@@ -16,6 +16,10 @@ const ChargesList = ({ charges, cachedFilings, companyNumber, onFilingsFetched }
     } else if (companyNumber && !loadingFilings && filings.length === 0) {
       fetchFilings();
     }
+    // `loadingFilings` and `filings.length` are re-entrancy guards, and
+    // `fetchFilings` is redeclared every render. Adding any of them re-runs this
+    // effect on each fetch state change, which loops.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cachedFilings, companyNumber]);
 
   const fetchFilings = async () => {

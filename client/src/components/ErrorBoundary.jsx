@@ -6,7 +6,9 @@ class ErrorBoundary extends React.Component {
     this.state = { hasError: false, error: null, errorInfo: null };
   }
 
-  static getDerivedStateFromError(error) {
+  // The error itself is captured in componentDidCatch; this only needs to flip
+  // the flag that swaps in the fallback UI.
+  static getDerivedStateFromError() {
     return { hasError: true };
   }
 
