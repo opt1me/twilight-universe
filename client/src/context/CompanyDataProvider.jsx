@@ -95,9 +95,18 @@ export const CompanyDataProvider = ({ children, fetcher = defaultFetcher }) => {
         const current = entriesRef.current[number];
         if (current?.filings) return current.filings;
 
-        patch(number, (c) => ({ ...c, loading: { ...c.loading, filings: true } }));
+        patch(number, (c) => ({
+          ...c,
+          loading: { ...c.loading, filings: true },
+          filingsProgress: { loaded: 0, total: null },
+        }));
         try {
-          const data = await fetcher.filings(number);
+          // Reported per page so the loading state can show a live count and a
+          // proportion rather than an indefinite spinner.
+          const data = await fetcher.filings(number, {
+            onPage: ({ loaded, total }) =>
+              patch(number, (c) => ({ ...c, filingsProgress: { loaded, total } })),
+          });
           const items = data?.items ?? [];
           patch(number, (c) => ({
             ...c,

@@ -11,6 +11,7 @@ import { StatusChip, MetaRow } from '../components/ui';
 import { buttonStyle, monoStyle } from '../components/uiTokens';
 import OverviewTab from '../components/tabs/OverviewTab';
 import ChargesTab from '../components/tabs/ChargesTab';
+import FilingsTab from '../components/tabs/FilingsTab';
 import OfficersTab from '../components/tabs/OfficersTab';
 import ErrorBoundary from '../components/ErrorBoundary';
 
@@ -239,9 +240,10 @@ const CompanyPage = () => {
       <div style={{ paddingTop: 18 }}>
         <ErrorBoundary key={tab}>
           {tab === 'overview' && <OverviewTab data={data} number={number} isMobile={isMobile} />}
+          {tab === 'filings' && <FilingsTab data={data} isMobile={isMobile} />}
           {tab === 'charges' && <ChargesTab data={data} isMobile={isMobile} />}
           {tab === 'officers' && <OfficersTab data={data} number={number} isMobile={isMobile} />}
-          {['filings', 'ownership', 'network'].includes(tab) && (
+          {['ownership', 'network'].includes(tab) && (
             <div style={{ fontSize: 13, color: 'var(--muted)' }}>
               The {tab} tab is not built yet.
             </div>
