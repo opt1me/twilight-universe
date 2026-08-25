@@ -3,6 +3,7 @@ import { BrowserRouter } from 'react-router-dom';
 import AppRoutes from './routes';
 import LoginGate from './components/LoginGate';
 import { isAuthenticated } from './lib/auth';
+import { CompanyDataProvider } from './context/CompanyDataProvider';
 
 /* Router plus the access-code gate, and nothing else.
  *
@@ -18,9 +19,11 @@ const App = () => {
   }
 
   return (
-    <BrowserRouter>
-      <AppRoutes />
-    </BrowserRouter>
+    <CompanyDataProvider>
+      <BrowserRouter>
+        <AppRoutes />
+      </BrowserRouter>
+    </CompanyDataProvider>
   );
 };
 
