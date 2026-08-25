@@ -32,12 +32,41 @@ The handoff was written against a tree older than `96cb472`. These deviations ar
 5. `index.css` has a second breakpoint (`480px`) and several classes the delete list misses
    (`.custom-checkbox`, `.input-group`, `.animate-fade-in`, `fadeIn`, `::-webkit-scrollbar`).
 
-## Unverified assumption, flagged
+## Live API findings
 
-The charge → PDF fix assumes `description_values.charge_number` exists on `category: 'mortgage'`
-filings and matches `charges[].charge_code`. Not verifiable without live API data. P5 checks this
-against a real company first; if it does not hold, keep date matching **plus** charge-code as a
-second signal and note it here.
+The key arrived mid-run, so P1 onward is verified against the real API (company `00445790`,
+9 charges, 8,367 filings). Four findings that change the spec:
+
+**1. The charge → PDF fix in the spec is wrong on both sides, and there is a much better join.**
+It says match `charges[].charge_code` against `description_values.charge_number` on mortgage
+filings. In reality:
+
+- Charges carry **`charge_number`** (an integer), not `charge_code`. No `charge_code` field exists.
+- Mortgage filings have **no** `description_values.charge_number`. Older ones only carry free text
+  like `"...  /full /charge no 7"` in `description_values.description`.
+- **`charge.transactions[].links.filing` already contains the exact filing-history transaction
+  ID.** Verified: both outstanding charges on `00445790` resolve to `MG01` filings with
+  `links.document_metadata` present and real page counts (8pp, 6pp — exactly the design's
+  `MR01 · 8pp` button).
+
+So the document link is an **exact ID join**, not a heuristic. This supersedes both today's date
+matching and the spec's proposed code matching. Implement the transactions link.
+
+**2. Fetch charge documents with `category=mortgage`.** 20 filings instead of 8,367 for that
+company — 1 request instead of 84. The Charges tab must not depend on the full filing cache.
+
+**3. The PSC 404 shim is defensive only — my original justification was wrong.** The PSC endpoint
+returns `200` with an empty envelope for companies with no PSC, and does so even for a nonexistent
+company number. It does not 404 in the common case. The shim is kept for consistency with the
+insolvency and charges routes, but Ownership was never going to break the way I claimed.
+
+**4. `08472913` is not Northgate Millworks.** It is POLESDEN CONSULTING LIMITED, **dissolved**,
+incorporated 2013-04-04. The entire worked example is synthetic, which is further reason the factor
+tables win over the mockups' 32. `riskScore` tests therefore run against **fixtures** describing
+the spec's company, not against live `08472913` — which would score 30 on status alone.
+
+Charge statuses seen live: `outstanding`, `fully-satisfied`. `particulars` came back as an object
+(`{type, description}`), confirming the string-or-object handling is still needed.
 
 ---
 

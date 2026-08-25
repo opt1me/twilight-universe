@@ -37,6 +37,15 @@ const handleApiError = (res, error) => {
   }
 };
 
+// Paging for the two search routes. 100 is the Companies House maximum, the same
+// cap the filing-history route applies. Default 20 -- the results table shows more
+// than the 10 this used to hardcode, and screening resolution needs several
+// candidates per line to judge an ambiguous match.
+const searchPaging = (query) => ({
+  items_per_page: Math.min(parseInt(query.items_per_page) || 20, 100),
+  start_index: parseInt(query.start_index) || 0,
+});
+
 // Search Companies
 app.get('/api/search', async (req, res) => {
   try {
@@ -45,7 +54,7 @@ app.get('/api/search', async (req, res) => {
       return res.status(400).json({ error: 'Query parameter "q" is required' });
     }
     const response = await api.get(`/search/companies`, {
-      params: { q, items_per_page: 10 },
+      params: { q, ...searchPaging(req.query) },
     });
     res.json(response.data);
   } catch (error) {
@@ -82,6 +91,12 @@ app.get('/api/company/:companyNumber/psc', async (req, res) => {
     const response = await api.get(`/company/${companyNumber}/persons-with-significant-control`);
     res.json(response.data);
   } catch (error) {
+    // Same convention as insolvency and charges: Companies House reports "no PSC
+    // on record" as a 404, which is common and is not an error. Return the empty
+    // envelope so the Ownership tab renders a clean empty state.
+    if (error.response && error.response.status === 404) {
+      return res.json({ items: [], active_count: 0, ceased_count: 0, total_results: 0 });
+    }
     handleApiError(res, error);
   }
 });
@@ -118,7 +133,7 @@ app.get('/api/search/officers', async (req, res) => {
     const { q } = req.query;
     if (!q) return res.status(400).json({ error: 'Query parameter "q" is required' });
     const response = await api.get(`/search/officers`, {
-      params: { q, items_per_page: 10 },
+      params: { q, ...searchPaging(req.query) },
     });
     res.json(response.data);
   } catch (error) {
