@@ -10,23 +10,29 @@ There is no CI on this repo, so this is the only gate before Render picks up a c
 ## Steps
 
 1. **Format check** (root)
+
    ```
    npm run format:check
    ```
+
    If it fails, run `npm run format` and re-check. Formatting failures are never a reason to stop.
 
 2. **Lint** (client only — there is no lint at the root)
+
    ```
    cd client && npm run lint
    ```
+
    Remember `no-unused-vars` is configured with `varsIgnorePattern: '^[A-Z_]'`, so an unused capitalized import is intentional, not a finding.
 
 3. **Server syntax** — `server.js` is not covered by ESLint, so parse it directly:
+
    ```
    node --check server.js
    ```
 
 4. **Tests** (root delegates to client/Vitest)
+
    ```
    npm test
    ```

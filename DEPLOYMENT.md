@@ -15,17 +15,17 @@ Render offers a free tier for Web Services which is perfect for demos.
 3.  **New Web Service**: Click "New +" and select "Web Service".
 4.  **Connect Repo**: Select your repository from the list.
 5.  **Configure**:
-    *   **Name**: `twilight-universe` (or whatever you like)
-    *   **Region**: Closest to you (e.g., London, Frankfurt)
-    *   **Branch**: `main`
-    *   **Root Directory**: `.` (leave empty)
-    *   **Runtime**: `Node`
-    *   **Build Command**: `npm install && npm run build` (This installs server deps and builds the React client)
-    *   **Start Command**: `npm start`
-    *   **Instance Type**: `Free`
+    - **Name**: `twilight-universe` (or whatever you like)
+    - **Region**: Closest to you (e.g., London, Frankfurt)
+    - **Branch**: `main`
+    - **Root Directory**: `.` (leave empty)
+    - **Runtime**: `Node`
+    - **Build Command**: `npm install && npm run build` (This installs server deps and builds the React client)
+    - **Start Command**: `npm start`
+    - **Instance Type**: `Free`
 6.  **Environment Variables**: Scroll down to "Advanced" -> "Environment Variables" and add:
-    *   Key: `COMPANIES_HOUSE_API_KEY`
-    *   Value: `YOUR_ACTUAL_API_KEY`
+    - Key: `COMPANIES_HOUSE_API_KEY`
+    - Value: `YOUR_ACTUAL_API_KEY`
 7.  **Click "Create Web Service"**.
 
 Render will now build your app and deploy it. It usually takes 2-3 minutes. Once done, you'll get a URL (e.g., `https://twilight-universe.onrender.com`) that you can share with friends.

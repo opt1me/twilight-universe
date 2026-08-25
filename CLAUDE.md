@@ -8,14 +8,14 @@ A UK Companies House front-end: company/officer search, a Risk Dashboard, filing
 
 ## Commands
 
-| Task | Command | Where |
-|---|---|---|
-| Dev (hot reload) | `npm run dev` | `client/` — proxies `/api` to :3000, so **run `npm start` at the root too** |
-| Production build | `npm run build` | root — runs `npm install` inside `client/` itself |
-| Serve | `npm start` | root — serves `client/dist` on :3000 |
-| Lint | `npm run lint` | `client/` **only** — there is no lint at the root, so `server.js` is unlinted |
-| Test | `npm test` | `client/` (Vitest) |
-| Format | `npm run format` | root — Prettier over the whole repo |
+| Task             | Command          | Where                                                                         |
+| ---------------- | ---------------- | ----------------------------------------------------------------------------- |
+| Dev (hot reload) | `npm run dev`    | `client/` — proxies `/api` to :3000, so **run `npm start` at the root too**   |
+| Production build | `npm run build`  | root — runs `npm install` inside `client/` itself                             |
+| Serve            | `npm start`      | root — serves `client/dist` on :3000                                          |
+| Lint             | `npm run lint`   | `client/` **only** — there is no lint at the root, so `server.js` is unlinted |
+| Test             | `npm test`       | `client/` (Vitest)                                                            |
+| Format           | `npm run format` | root — Prettier over the whole repo                                           |
 
 There is no CI. `/verify` runs build + lint + test in the right order; use it before deploying.
 

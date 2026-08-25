@@ -13,13 +13,13 @@ Add alongside the existing `/api/company/:companyNumber/*` routes and follow the
 
 ```js
 app.get('/api/company/:companyNumber/<resource>', async (req, res) => {
-    try {
-        const { companyNumber } = req.params;
-        const response = await api.get(`/company/${companyNumber}/<resource>`);
-        res.json(response.data);
-    } catch (error) {
-        handleApiError(res, error);
-    }
+  try {
+    const { companyNumber } = req.params;
+    const response = await api.get(`/company/${companyNumber}/<resource>`);
+    res.json(response.data);
+  } catch (error) {
+    handleApiError(res, error);
+  }
 });
 ```
 

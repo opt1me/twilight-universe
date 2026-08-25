@@ -10,9 +10,9 @@ Twilight Universe goes beyond simple data lookup. It aggregates complex corporat
 - **📊 Risk Dashboard**: At-a-glance visualization of insolvency history, outstanding charges, and filing compliance.
 - **busts**: **Director Profiles**: Deep dive into director history, including other appointments and cross-linked company networks.
 - **📂 Smart Filing History**:
-    - **Unlimited Fetching**: Automatically fetches complete histories (pagination handling).
-    - **Smart Filtering**: Client-side filtering by category (Accounts, Officers, Charges) and text search.
-    - **Bulk Actions**: Select and download multiple documents as a ZIP archive.
+  - **Unlimited Fetching**: Automatically fetches complete histories (pagination handling).
+  - **Smart Filtering**: Client-side filtering by category (Accounts, Officers, Charges) and text search.
+  - **Bulk Actions**: Select and download multiple documents as a ZIP archive.
 - **⚖️ Charges Analysis**: Dedicated view for mortgage and charge history, linking charges directly to their original registration documents (PDFs).
 - **⚡ Performance First**: Aggressive caching strategies to minimize API hits and ensure instant page loads.
 
@@ -33,12 +33,14 @@ Twilight Universe goes beyond simple data lookup. It aggregates complex corporat
 ### Installation
 
 1.  **Clone the repository**
+
     ```bash
     git clone https://github.com/yourusername/twilight-universe.git
     cd twilight-universe
     ```
 
 2.  **Install Dependencies** (Root, Client, Server)
+
     ```bash
     # Install server dependencies
     npm install
@@ -51,6 +53,7 @@ Twilight Universe goes beyond simple data lookup. It aggregates complex corporat
 
 3.  **Environment Setup**
     Create a `.env` file in the root directory:
+
     ```env
     COMPANIES_HOUSE_API_KEY=your_api_key_here
     PORT=3000
@@ -60,11 +63,13 @@ Twilight Universe goes beyond simple data lookup. It aggregates complex corporat
     You need two terminals:
 
     **Terminal 1 (Server)**:
+
     ```bash
     npm start
     ```
 
     **Terminal 2 (Client)**:
+
     ```bash
     cd client
     npm run dev
