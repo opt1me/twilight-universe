@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { Download, ExternalLink, Copy, Check } from 'lucide-react';
+import { ExternalLink, Copy, Check } from 'lucide-react';
 import { useCompanyData } from '../context/companyDataStore';
 import { useBreadcrumb } from '../components/shellContext';
 import { useIsMobile } from '../hooks/useIsMobile';
@@ -10,6 +10,8 @@ import RiskBand from '../components/RiskBand';
 import { StatusChip, MetaRow } from '../components/ui';
 import { buttonStyle, monoStyle } from '../components/uiTokens';
 import OverviewTab from '../components/tabs/OverviewTab';
+import ExportMenu from '../components/ExportMenu';
+import { buildCompanyExport } from '../lib/exportModel';
 import ChargesTab from '../components/tabs/ChargesTab';
 import FilingsTab from '../components/tabs/FilingsTab';
 import OfficersTab from '../components/tabs/OfficersTab';
@@ -109,6 +111,27 @@ const CompanyPage = () => {
     charges: charges.length || null,
     officers: officerCounts?.total || officers.length || null,
     ownership: data.psc?.total_results ?? null,
+  };
+
+  const runExport = async (format) => {
+    // Ownership and filing counts are lazy-loaded per tab. Pull them before
+    // exporting so the file is complete whichever tabs were opened.
+    const [pscData, filingsData] = await Promise.all([data.ensurePsc(), data.ensureFilings()]);
+    const model = buildCompanyExport({
+      profile,
+      score,
+      officers,
+      charges,
+      insolvency,
+      psc: pscData ?? data.psc,
+      filings: filingsData ?? data.filings,
+    });
+    if (format === 'xlsx') {
+      const { exportCompanyXlsx } = await import('../lib/exportXlsx');
+      return exportCompanyXlsx(model);
+    }
+    const { exportCompanyPdf } = await import('../lib/exportPdf');
+    return exportCompanyPdf(model);
   };
 
   const copyNumber = () => {
@@ -219,13 +242,7 @@ const CompanyPage = () => {
         </div>
 
         <div style={{ display: 'flex', gap: 8, flexShrink: 0 }}>
-          <button
-            style={buttonStyle('primary')}
-            onClick={() => navigate(`/company/${number}/filings`)}
-          >
-            <Download size={14} />
-            Export
-          </button>
+          <ExportMenu compact={isMobile} onExport={runExport} />
           <a
             href={`${CH_URL}/${number}`}
             target="_blank"
