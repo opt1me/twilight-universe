@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Filter, FileText, LoaderCircle, Download, Check } from 'lucide-react';
 import { saveAs } from 'file-saver';
 import { Panel, TypeChip, Chip, EmptyState } from '../ui';
+import SelectionBar from '../SelectionBar';
 import { monoStyle, buttonStyle, linkActionStyle } from '../uiTokens';
 import { formatFiling, latenessChip, eventDeltaChip } from '../../lib/formatFiling';
 import { fetchDocumentBlob, downloadDocumentsZip } from '../../lib/documents';
@@ -394,50 +395,16 @@ const FilingsTab = ({ data, isMobile }) => {
         </div>
       </div>
 
-      {selected.size > 0 && (
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 12,
-            flexWrap: 'wrap',
-            padding: '10px 14px',
-            border: '1px solid var(--border-focus)',
-            borderRadius: 7,
-            background: 'rgba(75, 184, 212, 0.07)',
-          }}
-        >
-          <Checkbox checked onChange={() => setSelected(new Set())} />
-          <span style={{ fontSize: 13 }}>
-            <span style={{ ...monoStyle, fontWeight: 700 }}>{selected.size}</span> selected
-            <span style={{ color: 'var(--muted)' }}> · {selectedPages} pages</span>
-          </span>
-          <button
-            onClick={() => setSelected(new Set(withDocuments.map((f) => f.transaction_id)))}
-            style={linkActionStyle}
-          >
-            Select all {withDocuments.length.toLocaleString('en-GB')} with documents
-          </button>
-          <button
-            onClick={() => setSelected(new Set())}
-            style={{
-              ...linkActionStyle,
-              color: 'var(--muted)',
-              marginLeft: 'auto',
-            }}
-          >
-            Clear
-          </button>
-          <button
-            onClick={downloadZip}
-            disabled={Boolean(zipping)}
-            style={buttonStyle('primary', 30)}
-          >
-            <Download size={13} />
-            {zipping ? `Building ${zipping.done}/${zipping.total}…` : 'Download ZIP'}
-          </button>
-        </div>
-      )}
+      <SelectionBar
+        noun="filings"
+        selectedCount={selected.size}
+        selectableCount={withDocuments.length}
+        pageCount={selected.size > 0 ? selectedPages : null}
+        onSelectAll={() => setSelected(new Set(withDocuments.map((f) => f.transaction_id)))}
+        onClear={() => setSelected(new Set())}
+        onDownload={downloadZip}
+        progress={zipping}
+      />
 
       <Panel>
         {visible.length === 0 ? (

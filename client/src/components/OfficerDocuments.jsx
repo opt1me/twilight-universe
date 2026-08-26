@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { FileText, Download, Check, LoaderCircle } from 'lucide-react';
+import { FileText, Check, LoaderCircle } from 'lucide-react';
 import { Panel, TypeChip, EmptyState } from './ui';
-import { monoStyle, buttonStyle, linkActionStyle } from './uiTokens';
+import SelectionBar from './SelectionBar';
+import { monoStyle, buttonStyle } from './uiTokens';
 import { defaultFetcher } from '../context/companyFetcher';
 import { filingsNamingOfficer } from '../lib/officerNameMatch';
 import { formatFiling } from '../lib/formatFiling';
@@ -167,40 +168,16 @@ const OfficerDocuments = ({ officerName, appointments, isMobile }) => {
         <EmptyState>No filings across these companies name this officer.</EmptyState>
       ) : (
         <>
-          {chosen.length > 0 && (
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 12,
-                flexWrap: 'wrap',
-                padding: '10px 16px',
-                borderBottom: '1px solid var(--hairline)',
-                background: 'rgba(75, 184, 212, 0.07)',
-              }}
-            >
-              <Checkbox checked onChange={() => setSelected(new Set())} />
-              <span style={{ fontSize: 13 }}>
-                <span style={{ ...monoStyle, fontWeight: 700 }}>{chosen.length}</span> selected
-              </span>
-              <button
-                onClick={() => setSelected(new Set(downloadable.map((d) => d.transaction_id)))}
-                style={linkActionStyle}
-              >
-                Select all {downloadable.length}
-              </button>
-              <button
-                onClick={() => setSelected(new Set())}
-                style={{ ...linkActionStyle, color: 'var(--muted)', marginLeft: 'auto' }}
-              >
-                Clear
-              </button>
-              <button onClick={runZip} disabled={Boolean(zip)} style={buttonStyle('primary', 30)}>
-                <Download size={13} />
-                {zip ? `Building ${zip.done}/${zip.total}…` : 'Download ZIP'}
-              </button>
-            </div>
-          )}
+          <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--hairline)' }}>
+            <SelectionBar
+              selectedCount={chosen.length}
+              selectableCount={downloadable.length}
+              onSelectAll={() => setSelected(new Set(downloadable.map((d) => d.transaction_id)))}
+              onClear={() => setSelected(new Set())}
+              onDownload={runZip}
+              progress={zip}
+            />
+          </div>
 
           {(docs ?? []).map((doc, i) => {
             const info = formatFiling(doc);
