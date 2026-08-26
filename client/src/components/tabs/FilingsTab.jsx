@@ -1,11 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Filter, FileText, LoaderCircle, Download, Check } from 'lucide-react';
-import JSZip from 'jszip';
 import { saveAs } from 'file-saver';
 import { Panel, TypeChip, Chip, EmptyState } from '../ui';
 import { monoStyle, buttonStyle, linkActionStyle } from '../uiTokens';
 import { formatFiling, latenessChip, eventDeltaChip } from '../../lib/formatFiling';
-import { fetchDocumentBlob, documentUrlFor } from '../../lib/documents';
+import { fetchDocumentBlob, downloadDocumentsZip } from '../../lib/documents';
 
 /* Filings.
  *
@@ -242,7 +241,7 @@ const FilingsTab = ({ data, isMobile }) => {
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState(() => new Set());
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
-  const [zipping, setZipping] = useState(false);
+  const [zipping, setZipping] = useState(null);
 
   useEffect(() => {
     ensureFilings();
@@ -284,21 +283,17 @@ const FilingsTab = ({ data, isMobile }) => {
 
   const downloadZip = async () => {
     if (selectedFilings.length === 0) return;
-    setZipping(true);
+    setZipping({ done: 0, total: selectedFilings.length });
     try {
-      const zip = new JSZip();
-      for (const filing of selectedFilings) {
-        if (!documentUrlFor(filing)) continue;
-        const blob = await fetchDocumentBlob(filing);
-        if (blob)
-          zip.file(`${filing.type ?? 'filing'}-${filing.date ?? filing.transaction_id}.pdf`, blob);
-        // Same self-imposed politeness as the pagination loops.
-        await new Promise((r) => setTimeout(r, 200));
-      }
-      const archive = await zip.generateAsync({ type: 'blob' });
-      saveAs(archive, `filings-${profile?.company_number ?? 'export'}.zip`);
+      // Shared with the officer profile -- same naming, same polite delay, same
+      // skip-what-has-no-document rule.
+      await downloadDocumentsZip(
+        selectedFilings,
+        `filings-${profile?.company_number ?? 'export'}.zip`,
+        { onProgress: (p) => setZipping(p) }
+      );
     } finally {
-      setZipping(false);
+      setZipping(null);
     }
   };
 
@@ -433,9 +428,13 @@ const FilingsTab = ({ data, isMobile }) => {
           >
             Clear
           </button>
-          <button onClick={downloadZip} disabled={zipping} style={buttonStyle('primary', 30)}>
+          <button
+            onClick={downloadZip}
+            disabled={Boolean(zipping)}
+            style={buttonStyle('primary', 30)}
+          >
             <Download size={13} />
-            {zipping ? 'Building ZIP…' : 'Download ZIP'}
+            {zipping ? `Building ${zipping.done}/${zipping.total}…` : 'Download ZIP'}
           </button>
         </div>
       )}

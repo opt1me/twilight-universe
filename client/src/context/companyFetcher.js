@@ -63,6 +63,16 @@ export const defaultFetcher = {
       params: { category: 'mortgage' },
     }),
 
+  /* Officer-related filings only. Appointments, terminations and changes of
+   * details all sit in the `officers` category, so searching a director's
+   * documents across their companies costs a page or two each rather than the
+   * whole history. */
+  officerFilings: (number) =>
+    paginate(`/api/company/${number}/filing-history`, {
+      delay: PAGE_DELAY_FILINGS,
+      params: { category: 'officers' },
+    }),
+
   psc: (number) => get(`/api/company/${number}/psc`),
 
   officerAppointments: (officerId) => paginate(`/api/officer/${officerId}/appointments`),

@@ -4,15 +4,11 @@ import { Network, ChevronRight, FileText } from 'lucide-react';
 import { Panel, StatusChip, Chip, ScoreBar, EmptyState, MetaRow } from '../components/ui';
 import { monoStyle, buttonStyle, linkActionStyle, fieldLabelStyle } from '../components/uiTokens';
 import { useBreadcrumb, useLastCompany } from '../components/shellContext';
-import { useCompanyData } from '../context/companyDataStore';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { defaultFetcher } from '../context/companyFetcher';
 import { calculateRiskScore } from '../lib/riskScore';
-import { filingsNamingOfficer } from '../lib/officerNameMatch';
+import OfficerDocuments from '../components/OfficerDocuments';
 import { isLiveAppointment, isEndedStatus } from '../lib/companyShape';
-import { formatFiling } from '../lib/formatFiling';
-import { fetchDocumentBlob } from '../lib/documents';
-import { saveAs } from 'file-saver';
 
 /* Officer profile: appointments across every company, plus the filings from the
  * originating company's cached history that name this person. */
@@ -66,7 +62,6 @@ const OfficerPage = () => {
   const { officerId } = useParams();
   const isMobile = useIsMobile();
   const originCompany = useLastCompany();
-  const companyData = useCompanyData(originCompany);
 
   const [appointments, setAppointments] = useState(null);
   const [officerName, setOfficerName] = useState('');
@@ -147,11 +142,6 @@ const OfficerPage = () => {
       cancelled = true;
     };
   }, [appointments]);
-
-  const documents = useMemo(
-    () => filingsNamingOfficer(companyData.filings, officerName),
-    [companyData.filings, officerName]
-  );
 
   const gutter = isMobile ? 'var(--gutter-mobile)' : 'var(--gutter)';
 
@@ -381,80 +371,7 @@ const OfficerPage = () => {
         })}
       </Panel>
 
-      {originCompany && (
-        <Panel
-          label="Documents naming this officer"
-          action={
-            <span style={{ fontSize: 12, color: 'var(--dim)' }}>
-              Matched by surname and forename
-            </span>
-          }
-        >
-          {companyData.filings == null ? (
-            <EmptyState>
-              Open the company&rsquo;s Filings tab first — this reads its cached history.
-            </EmptyState>
-          ) : documents.length === 0 ? (
-            <EmptyState>No filings in the cached history name this officer.</EmptyState>
-          ) : (
-            documents.slice(0, 12).map((doc, i) => {
-              const info = formatFiling(doc);
-              return (
-                <div
-                  key={doc.transaction_id ?? i}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 12,
-                    flexWrap: 'wrap',
-                    padding: '13px 16px',
-                    borderBottom: '1px solid var(--hairline)',
-                  }}
-                >
-                  {doc.type && (
-                    <span
-                      style={{
-                        ...monoStyle,
-                        fontSize: 9.5,
-                        letterSpacing: '0.1em',
-                        padding: '2px 6px',
-                        borderRadius: 4,
-                        background: 'var(--raised)',
-                        color: 'var(--muted)',
-                      }}
-                    >
-                      {doc.type}
-                    </span>
-                  )}
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: 13.5, fontWeight: 500 }}>{info.title}</div>
-                    {info.subtitle && (
-                      <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 2 }}>
-                        {info.subtitle}
-                      </div>
-                    )}
-                  </div>
-                  <span style={{ ...monoStyle, fontSize: 12, color: 'var(--muted)' }}>
-                    {formatDate(doc.date)}
-                  </span>
-                  {doc.links?.document_metadata && (
-                    <button
-                      onClick={async () => {
-                        const blob = await fetchDocumentBlob(doc);
-                        if (blob) saveAs(blob, `${doc.type ?? 'filing'}-${doc.date}.pdf`);
-                      }}
-                      style={{ ...buttonStyle('ghost', 28), color: 'var(--accent)' }}
-                    >
-                      <FileText size={13} />
-                      PDF
-                    </button>
-                  )}
-                </div>
-              );
-            })
-          )}
-        </Panel>
-      )}
+      <OfficerDocuments officerName={officerName} appointments={appointments} isMobile={isMobile} />
     </div>
   );
 };
