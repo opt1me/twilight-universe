@@ -76,20 +76,20 @@ Each phase ends with `npm run format`, client lint, `npm test`, `npm run build`,
 **Stopping rule: if a phase fails verification twice, stop at the last green commit and write the
 outcome into the status table below. Do not push through a failure.**
 
-| #   | Phase                                                                                      | Status                            |
-| --- | ------------------------------------------------------------------------------------------ | --------------------------------- |
-| P0  | Branch, deps, fonts, token block, delete glass + `!important` layer                        | **done** `dc691d5`                |
-| P1  | Server: PSC 404-as-success, search pagination passthrough                                  | **done** `7cfd67b`                |
-| P2  | Pure modules + unit tests (`riskScore`, `officerId`, `screeningResolve`, lateness helpers) | **done** `31d7611`                |
-| P3  | Router + `AppShell` + login gate; Back and deep-load verified                              | **done** `0d6d589`                |
-| P4  | `CompanyPage` header + `RiskBand` + tab rail + filings-cache provider                      | **done** `aacde49`                |
-| P5  | Overview → Filings → Charges → Officers tabs                                               | **done** `ee49493`, `4290e53`     |
-| P6  | Officer profile                                                                            | **done** `c184ddb`                |
-| P7  | Search page + `ResultRow`; retire `CompanyCard` / `DirectorCard`                           | **done** `58a0c21`                |
-| P8  | Ownership tab (PSC)                                                                        | **done** `249496a`                |
-| P9  | Screening: build list, then results                                                        | **done** |
-| P10 | Network tab                                                                                | **NOT BUILT** — placeholder panel |
-| P11 | Responsive pass at 390px + full `/verify`                                                  | **done** for everything built     |
+| #   | Phase                                                                                      | Status                        |
+| --- | ------------------------------------------------------------------------------------------ | ----------------------------- |
+| P0  | Branch, deps, fonts, token block, delete glass + `!important` layer                        | **done** `dc691d5`            |
+| P1  | Server: PSC 404-as-success, search pagination passthrough                                  | **done** `7cfd67b`            |
+| P2  | Pure modules + unit tests (`riskScore`, `officerId`, `screeningResolve`, lateness helpers) | **done** `31d7611`            |
+| P3  | Router + `AppShell` + login gate; Back and deep-load verified                              | **done** `0d6d589`            |
+| P4  | `CompanyPage` header + `RiskBand` + tab rail + filings-cache provider                      | **done** `aacde49`            |
+| P5  | Overview → Filings → Charges → Officers tabs                                               | **done** `ee49493`, `4290e53` |
+| P6  | Officer profile                                                                            | **done** `c184ddb`            |
+| P7  | Search page + `ResultRow`; retire `CompanyCard` / `DirectorCard`                           | **done** `58a0c21`            |
+| P8  | Ownership tab (PSC)                                                                        | **done** `249496a`            |
+| P9  | Screening: build list, then results                                                        | **done**                      |
+| P10 | Network tab                                                                                | **done** `this commit`        |
+| P11 | Responsive pass at 390px + full `/verify`                                                  | **done** for everything built |
 
 ### Where this stopped
 

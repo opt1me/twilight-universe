@@ -16,6 +16,7 @@ import ChargesTab from '../components/tabs/ChargesTab';
 import FilingsTab from '../components/tabs/FilingsTab';
 import OfficersTab from '../components/tabs/OfficersTab';
 import OwnershipTab from '../components/tabs/OwnershipTab';
+import NetworkTab from '../components/tabs/NetworkTab';
 import ErrorBoundary from '../components/ErrorBoundary';
 
 /* The company spine: shared header, risk band and tab rail. The header does not
@@ -267,10 +268,8 @@ const CompanyPage = () => {
           {tab === 'charges' && <ChargesTab data={data} isMobile={isMobile} />}
           {tab === 'officers' && <OfficersTab data={data} number={number} isMobile={isMobile} />}
           {tab === 'ownership' && <OwnershipTab data={data} isMobile={isMobile} />}
-          {['network'].includes(tab) && (
-            <div style={{ fontSize: 13, color: 'var(--muted)' }}>
-              The {tab} tab is not built yet.
-            </div>
+          {tab === 'network' && (
+            <NetworkTab data={data} number={number} isMobile={isMobile} score={score} />
           )}
         </ErrorBoundary>
       </div>
