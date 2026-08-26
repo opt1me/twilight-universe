@@ -91,26 +91,41 @@ outcome into the status table below. Do not push through a failure.**
 | P10 | Network tab                                                                                | **done** `this commit`        |
 | P11 | Responsive pass at 390px + full `/verify`                                                  | **done** for everything built |
 
-### Where this stopped
+### Where this landed
 
-Everything through P8 is built, verified against the live API and responsive at 390px.
-**Screening (P9) and Network (P10) were not built** — that is the depth-over-breadth call working
-as intended, not a failure. Both still render an honest "not built yet" placeholder rather than a
-half-styled screen:
+**All eleven screens are built**, verified against the live Companies House API and responsive at
+390px. Full verify green: Prettier, ESLint (0 errors, 0 warnings), `node --check`, 319 tests across
+13 files, production build.
 
-- `/screening/new` and `/screening/:runId` → `pages/ScreeningNewPage.jsx` /
-  `pages/ScreeningResultsPage.jsx`, both stubs. **The hard part is already done and tested**:
-  `lib/screeningResolve.js` has the full resolution flow (splitting, name normalisation, the five
-  matching rules, duplicate detection) under 38 tests. What is missing is the UI and the run loop.
-- The Network tab renders "not built yet" inside the company page. Nothing else depends on it.
+Exports were added beyond the handoff's scope, at the owner's request:
 
-Two smaller things left deliberately:
+- **XLSX** — the data. Five sheets for a company (Summary, Risk factors, Officers, Charges,
+  Ownership), one wide sheet for a screening run. Styled headers, frozen panes, autofilter, sized
+  columns, risk bands colour-filled.
+- **PDF** — the formatted report. Title block with the score in its band colour, the five-factor
+  breakdown, particulars, charges, officers, ownership, and a standing "not a credit rating"
+  footer. Landscape for screening runs.
 
-- The company header's **Export button currently just navigates to the Filings tab**. The old
-  `exportToCSV` column set in the pre-rewrite `App.jsx` is good and should be ported onto it — see
-  git history for `App.jsx` before `0d6d589`.
-- `formatFiling` still renders raw ISO dates inside filing subtitles ("made up to 2018-10-31").
-  Cosmetic, and its 27 pinned tests encode that format, so changing it is a deliberate edit.
+Both read one model (`lib/exportModel.js`), so a field added to a screen reaches both formats and
+both scopes. `exceljs` and `jspdf` are dynamically imported at click time and land in their own
+chunks rather than the main bundle.
+
+### Known gaps, deliberately left
+
+- **`formatFiling` renders raw ISO dates inside filing subtitles** ("made up to 2018-10-31").
+  Cosmetic; its 27 pinned tests encode that format, so changing it is a deliberate edit rather than
+  a drive-by.
+- **Punctuality is scored from the overdue flags alone on the search, screening and network
+  screens.** Scoring it properly needs the filing history, which is up to 84 requests for one
+  company. The company page uses the full history once the Filings tab has been opened.
+- **No server-side caching.** The README claims it and it still does not exist; the client cache is
+  per session. A 60-second in-memory cache on the proxy would cut screening and network fan-out
+  substantially.
+- **PSC statements** (`/company/{n}/persons-with-significant-control-statements`) are not fetched.
+  Companies that file a statement instead of naming a PSC show the empty state.
+- **Disqualified officers** are not surfaced. API-AUDIT flags it as the strongest single signal in
+  the register, but linking it is name-based rather than an ID join and needs an explicit
+  "possible match, verify manually" treatment rather than being folded into the score.
 
 ### P0 — Foundation
 
