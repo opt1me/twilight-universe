@@ -12,6 +12,7 @@ import { legacyDeepLinkTarget, COMPANY_TABS } from './lib/routing';
  * Pages are stubbed so this tests routing, not screen content. */
 
 const stubs = {
+  home: () => <div>HOME SCREEN</div>,
   search: () => <div>SEARCH SCREEN</div>,
   company: () => <div>COMPANY SCREEN</div>,
   officer: () => <div>OFFICER SCREEN</div>,
@@ -59,9 +60,27 @@ describe('COMPANY_TABS', () => {
 });
 
 describe('AppRoutes', () => {
-  it('renders the search screen at /', () => {
+  it('renders the home page at /', () => {
     renderAt('/');
+    expect(screen.getByText('HOME SCREEN')).toBeInTheDocument();
+  });
+
+  it('renders the results screen at /search', () => {
+    renderAt('/search?q=northgate');
     expect(screen.getByText('SEARCH SCREEN')).toBeInTheDocument();
+  });
+
+  it('does not show home once you are on /search', () => {
+    renderAt('/search?q=northgate');
+    expect(screen.queryByText('HOME SCREEN')).not.toBeInTheDocument();
+  });
+
+  // The legacy deep link has to be evaluated before home renders, or it
+  // silently lands on the front page instead of the company.
+  it('still honours ?company= on / rather than showing home', () => {
+    renderAt('/?company=08472913');
+    expect(screen.queryByText('HOME SCREEN')).not.toBeInTheDocument();
+    expect(screen.getByText('COMPANY SCREEN')).toBeInTheDocument();
   });
 
   it.each(COMPANY_TABS.map((t) => t.slug))('renders the company screen at the %s tab', (slug) => {
@@ -100,8 +119,8 @@ describe('AppRoutes', () => {
     expect(screen.queryByText('SCREENING RESULTS')).not.toBeInTheDocument();
   });
 
-  it('falls back to search for an unknown route', () => {
+  it('falls back to home for an unknown route', () => {
     renderAt('/nonsense/route');
-    expect(screen.getByText('SEARCH SCREEN')).toBeInTheDocument();
+    expect(screen.getByText('HOME SCREEN')).toBeInTheDocument();
   });
 });

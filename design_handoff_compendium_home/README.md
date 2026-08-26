@@ -21,10 +21,10 @@ It is **not** a marketing page. There is no pricing, no sign-up, no illustration
 
 ## 2. Route change
 
-| Route | Before | After |
-|---|---|---|
-| `/` | Search screen (heading, toggle, field, results) | **Home** — hero search + capability section |
-| `/search?q=…&type=…` | did not exist | **Search results** — the existing search screen |
+| Route                | Before                                          | After                                           |
+| -------------------- | ----------------------------------------------- | ----------------------------------------------- |
+| `/`                  | Search screen (heading, toggle, field, results) | **Home** — hero search + capability section     |
+| `/search?q=…&type=…` | did not exist                                   | **Search results** — the existing search screen |
 
 ### What to change
 
@@ -32,7 +32,7 @@ It is **not** a marketing page. There is no pricing, no sign-up, no illustration
 - Read `q` and `type` from the query string. `type` is `company` (default) or `officer`.
 - **Add** `HomePage` at `/`.
 - Submitting the hero search navigates to `/search?q={encoded}&type={type}`. Do not submit on empty.
-- **`/?company=08472913` must still redirect** to `/company/08472913/overview`. Evaluate that redirect *before* rendering home, or the deep link silently lands on the front page instead.
+- **`/?company=08472913` must still redirect** to `/company/08472913/overview`. Evaluate that redirect _before_ rendering home, or the deep link silently lands on the front page instead.
 - The rail's **Search** item now points at `/` and is active on both `/` and `/search`.
 - **The `C` wordmark becomes a link to `/`** — both instances: the mark at the top of the desktop icon rail, and the mark in the mobile top bar. Add `cursor: pointer` to both.
 - **Hide the top-bar search field on `/`.** The hero search is directly below it; two search fields on one screen is a bug, not a convenience. Everywhere else it behaves as already built.
@@ -40,12 +40,12 @@ It is **not** a marketing page. There is no pricing, no sign-up, no illustration
 
 ### Files
 
-| File | Action |
-|---|---|
-| `client/src/pages/HomePage.jsx` | **new** |
-| `client/src/pages/SearchPage.jsx` | move route to `/search`, read `q` / `type` from the query string |
-| `client/src/App.jsx` (or wherever routes live) | add `/`, move search, keep the `?company=` redirect ahead of both |
-| `client/src/components/AppShell.jsx` | wordmark → `/`, hide top-bar search on `/`, Search item points at `/` |
+| File                                           | Action                                                                |
+| ---------------------------------------------- | --------------------------------------------------------------------- |
+| `client/src/pages/HomePage.jsx`                | **new**                                                               |
+| `client/src/pages/SearchPage.jsx`              | move route to `/search`, read `q` / `type` from the query string      |
+| `client/src/App.jsx` (or wherever routes live) | add `/`, move search, keep the `?company=` redirect ahead of both     |
+| `client/src/components/AppShell.jsx`           | wordmark → `/`, hide top-bar search on `/`, Search item points at `/` |
 
 If the type toggle and search input are not already extracted from `SearchPage`, pull them into shared components now — home and results both need them, at different sizes. One prop for the height is enough.
 
@@ -102,8 +102,8 @@ From `localStorage`. Cap at 4–6 entries, most recent first, de-duplicated. **H
 
 Section header — `18px` bottom margin, `flex-wrap: wrap`, `align-items: baseline`, `justify-content: space-between`:
 
-- h2, 17px/600: *What this does that the official service doesn't*
-- right-aligned, Mono 10.5px, `letter-spacing: 0.06em`, `--faint`: *Same data. Same API. Different questions answerable.*
+- h2, 17px/600: _What this does that the official service doesn't_
+- right-aligned, Mono 10.5px, `letter-spacing: 0.06em`, `--faint`: _Same data. Same API. Different questions answerable._
 
 **Card grid** — `repeat(auto-fill, minmax(330px, 1fr))` desktop, `1fr` mobile, `14px` gap.
 
@@ -130,8 +130,8 @@ All body copy gets `text-wrap: pretty`.
 
 `26px` top margin, `18px` top padding, `1px solid var(--border)` top border, two lines stacked with `6px` gap, both 12px with `line-height: 1.55`:
 
-1. `--dim`: *Data from the Companies House Public Data API under the Open Government Licence. Compendium is not affiliated with or endorsed by Companies House.*
-2. `--faint`: *The register records what companies have filed, not verified fact. Risk scores are heuristics from that filed data and are not credit ratings.*
+1. `--dim`: _Data from the Companies House Public Data API under the Open Government Licence. Compendium is not affiliated with or endorsed by Companies House._
+2. `--faint`: _The register records what companies have filed, not verified fact. Risk scores are heuristics from that filed data and are not credit ratings._
 
 **Both lines are required.** The first is an attribution obligation for using the data. The second says once, at the front door, what the risk band's provenance line says per company — and it is the line that protects you if anyone ever treats a score as a credit rating.
 
@@ -189,8 +189,8 @@ Almost none. This page makes **no API calls**.
 
 ```js
 const [query, setQuery] = useState('');
-const [searchType, setSearchType] = useState('company');   // 'company' | 'officer'
-const recents = useRecentSearches();                        // localStorage, read-only here
+const [searchType, setSearchType] = useState('company'); // 'company' | 'officer'
+const recents = useRecentSearches(); // localStorage, read-only here
 ```
 
 Submitting navigates. The capability content is a static array in the component file — it is copy, not data, and does not belong in a JSON file or a CMS.
@@ -203,14 +203,14 @@ Recent searches are **written** by the results page (on a successful search) and
 
 Single breakpoint at **768px**, matching the rest of the app.
 
-| Aspect | Desktop | Mobile |
-|---|---|---|
-| Hero padding | `44px 0 12px` | `28px 0 8px` |
-| Headline | 38px | 27px |
-| Lockup divider | shown | **hidden** |
-| `UK company register` | inline, after the divider | `width: 100%`, own line |
-| Card grid | `auto-fill minmax(330px, 1fr)` | `1fr` |
-| Navigation | 60px icon rail, `C` at its top | bottom tab bar, `C` in the top bar |
+| Aspect                | Desktop                        | Mobile                             |
+| --------------------- | ------------------------------ | ---------------------------------- |
+| Hero padding          | `44px 0 12px`                  | `28px 0 8px`                       |
+| Headline              | 38px                           | 27px                               |
+| Lockup divider        | shown                          | **hidden**                         |
+| `UK company register` | inline, after the divider      | `width: 100%`, own line            |
+| Card grid             | `auto-fill minmax(330px, 1fr)` | `1fr`                              |
+| Navigation            | 60px icon rail, `C` at its top | bottom tab bar, `C` in the top bar |
 
 The hero's `max-width: 760px` and the cards' `max-width: 1180px` both just collapse to the available width — no special handling needed between 768px and those widths.
 
@@ -247,15 +247,15 @@ This is the front door of a private internal tool. The capability section is the
 
 ## 9. Files in this bundle
 
-| File | What it is |
-|---|---|
-| `README.md` | this spec |
+| File                      | What it is                                                                                        |
+| ------------------------- | ------------------------------------------------------------------------------------------------- |
+| `README.md`               | this spec                                                                                         |
 | `Compendium Home.dc.html` | the design reference — open in a browser, `VIEWPORT` button bottom-centre toggles desktop / 390px |
-| `screenshots/01-home.png` | hero, desktop |
-| `screenshots/02-home.png` | capability grid, desktop |
-| `screenshots/03-home.png` | footer and attribution, desktop |
-| `screenshots/04-home.png` | hero, 390px |
-| `screenshots/05-home.png` | cards, 390px |
+| `screenshots/01-home.png` | hero, desktop                                                                                     |
+| `screenshots/02-home.png` | capability grid, desktop                                                                          |
+| `screenshots/03-home.png` | footer and attribution, desktop                                                                   |
+| `screenshots/04-home.png` | hero, 390px                                                                                       |
+| `screenshots/05-home.png` | cards, 390px                                                                                      |
 
 The HTML is a **design reference**, not production code — recreate it as `HomePage.jsx` following the project's existing conventions: inline `style={{}}` objects, tokens from `index.css`, `lucide-react` for icons, arrow-function const with `export default` at the bottom. The `VIEWPORT` toggle is a prototype harness control; it is not a feature.
 

@@ -78,8 +78,13 @@ const NavItem = ({ icon: IconCmp, label, to, active, mobile }) => {
 };
 
 const Wordmark = ({ size }) => (
-  <div
+  <Link
+    to="/"
+    aria-label="Compendium home"
+    title="Home"
     style={{
+      textDecoration: 'none',
+      cursor: 'pointer',
       width: size,
       height: size,
       borderRadius: size >= 30 ? 7 : 6,
@@ -95,7 +100,7 @@ const Wordmark = ({ size }) => (
     }}
   >
     C
-  </div>
+  </Link>
 );
 
 const Breadcrumb = ({ segments }) => {
@@ -156,7 +161,9 @@ const AppShell = () => {
   const [breadcrumb, setBreadcrumb] = useState(null);
 
   const path = location.pathname;
-  const onSearchScreen = path === '/';
+  const onHome = path === '/';
+  // The Search rail item covers the home page and the results page.
+  const onSearchScreen = path === '/' || path === '/search';
   const onCompany = path.startsWith('/company/') || path.startsWith('/officer/');
   const onScreening = path.startsWith('/screening');
 
@@ -182,12 +189,12 @@ const AppShell = () => {
         (event.key === 'k' && (event.metaKey || event.ctrlKey)) || event.key === '/';
       if (!isShortcut || (event.key === '/' && typing)) return;
       event.preventDefault();
-      if (onSearchScreen) searchRef.current?.focus();
+      if (onHome) searchRef.current?.focus();
       else navigate('/');
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [navigate, onSearchScreen]);
+  }, [navigate, onHome]);
 
   const context = useMemo(() => ({ setBreadcrumb, lastCompany }), [lastCompany]);
 
@@ -254,7 +261,7 @@ const AppShell = () => {
             {/* Hidden on mobile: at 390px this collides with the breadcrumb and
                 squeezes it to nothing, and it duplicates the bottom tab bar's
                 Search item, which is one tap away. */}
-            {!isMobile && (
+            {!isMobile && !onHome && (
               <div
                 onClick={() => navigate('/')}
                 style={{
@@ -289,7 +296,7 @@ const AppShell = () => {
                     cursor: 'pointer',
                   }}
                 />
-                {!isMobile && (
+                {!isMobile && !onHome && (
                   <span
                     style={{
                       fontFamily: 'var(--font-mono)',

@@ -1,7 +1,11 @@
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ChevronRight } from 'lucide-react';
 import { Panel, Chip, EmptyState } from '../ui';
 import { microLabelStyle, monoStyle, TONE } from '../uiTokens';
 import { natureOfControl, isCorporatePsc, pscKindLabel, pscMetaLine } from '../../lib/psc';
+import { matchPscToOfficer } from '../../lib/officerNameMatch';
+import { officerIdOf } from '../../lib/officerId';
 
 /* Ownership, built on /api/company/:n/psc -- proxied since the beginning and
  * never called by the old client.
@@ -79,10 +83,11 @@ const IdField = ({ label, value }) => (
   </div>
 );
 
-const PscPanel = ({ psc, isMobile }) => {
+const PscPanel = ({ psc, officers, isMobile }) => {
   const ceased = Boolean(psc.ceased_on || psc.ceased);
   const corporate = isCorporatePsc(psc);
   const natures = psc.natures_of_control ?? [];
+  const matchedOfficer = corporate ? null : matchPscToOfficer(psc.name, officers);
 
   return (
     <Panel style={{ marginBottom: 12 }}>
@@ -222,25 +227,82 @@ const PscPanel = ({ psc, isMobile }) => {
             </>
           ) : (
             <>
-              <div style={microLabelStyle}>Address</div>
-              <div
-                style={{
-                  fontSize: 12.5,
-                  color: 'var(--text-3)',
-                  lineHeight: 1.55,
-                  marginTop: 8,
-                  textWrap: 'pretty',
-                }}
-              >
-                {[
-                  psc.address?.premises,
-                  psc.address?.address_line_1,
-                  psc.address?.locality,
-                  psc.address?.postal_code,
-                ]
-                  .filter(Boolean)
-                  .join(', ') || '—'}
-              </div>
+              {/* The register does not join PSCs to officers, so this is a
+                  strict name match and says so. Shown only when exactly one
+                  officer matches on surname AND a forename. */}
+              {matchedOfficer ? (
+                <>
+                  <div style={microLabelStyle}>Also an officer</div>
+                  <Link
+                    to={
+                      officerIdOf(matchedOfficer) ? `/officer/${officerIdOf(matchedOfficer)}` : '#'
+                    }
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 10,
+                      marginTop: 8,
+                      padding: '9px 11px',
+                      background: 'var(--band)',
+                      border: '1px solid var(--border)',
+                      borderRadius: 7,
+                      color: 'inherit',
+                      textDecoration: 'none',
+                    }}
+                  >
+                    <div
+                      style={{
+                        width: 24,
+                        height: 24,
+                        borderRadius: '50%',
+                        background: 'var(--raised)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        ...monoStyle,
+                        fontSize: 9.5,
+                        fontWeight: 700,
+                        color: 'var(--muted)',
+                        flexShrink: 0,
+                      }}
+                    >
+                      {initialsOf(matchedOfficer.name)}
+                    </div>
+                    <span style={{ flex: 1, minWidth: 0, fontSize: 12.5 }}>
+                      {String(matchedOfficer.officer_role ?? 'Officer').replace(/-/g, ' ')}
+                      {matchedOfficer.appointed_on
+                        ? ` since ${formatDate(matchedOfficer.appointed_on)}`
+                        : ''}
+                    </span>
+                    <ChevronRight size={13} color="var(--faintest)" />
+                  </Link>
+                  <div style={{ fontSize: 11, color: 'var(--faint)', marginTop: 6 }}>
+                    Matched by name — the register does not link the two records.
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div style={microLabelStyle}>Address</div>
+                  <div
+                    style={{
+                      fontSize: 12.5,
+                      color: 'var(--text-3)',
+                      lineHeight: 1.55,
+                      marginTop: 8,
+                      textWrap: 'pretty',
+                    }}
+                  >
+                    {[
+                      psc.address?.premises,
+                      psc.address?.address_line_1,
+                      psc.address?.locality,
+                      psc.address?.postal_code,
+                    ]
+                      .filter(Boolean)
+                      .join(', ') || '—'}
+                  </div>
+                </>
+              )}
             </>
           )}
         </div>
@@ -250,7 +312,7 @@ const PscPanel = ({ psc, isMobile }) => {
 };
 
 const OwnershipTab = ({ data, isMobile }) => {
-  const { psc, ensurePsc, loading } = data;
+  const { psc, ensurePsc, loading, officers } = data;
   const [filter, setFilter] = useState('all');
 
   useEffect(() => {
@@ -310,7 +372,7 @@ const OwnershipTab = ({ data, isMobile }) => {
           </div>
 
           {visible.map((entry, i) => (
-            <PscPanel key={entry.etag ?? i} psc={entry} isMobile={isMobile} />
+            <PscPanel key={entry.etag ?? i} psc={entry} officers={officers} isMobile={isMobile} />
           ))}
         </>
       )}

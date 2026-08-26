@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Search, Building2, User, LoaderCircle, Plus } from 'lucide-react';
 import { Panel, EmptyState } from '../components/ui';
 import { microLabelStyle, monoStyle, linkActionStyle } from '../components/uiTokens';
@@ -24,8 +24,13 @@ const SearchPage = () => {
   const inputRef = useRef(null);
   const { recent, remember } = useRecentSearches();
 
-  const [type, setType] = useState('company');
-  const [query, setQuery] = useState('');
+  const [params, setParams] = useSearchParams();
+  // Seeded from the URL so /search?q=… deep-loads and is shareable, and so the
+  // hero search on home carries its term through.
+  const [type, setType] = useState(() =>
+    params.get('type') === 'officer' ? 'officer' : 'company'
+  );
+  const [query, setQuery] = useState(() => params.get('q') ?? '');
   const [status, setStatus] = useState('idle');
   const [results, setResults] = useState([]);
   const [total, setTotal] = useState(0);
@@ -109,6 +114,16 @@ const SearchPage = () => {
       cancelled = true;
     };
   }, [results, type, isMobile]);
+
+  useEffect(() => {
+    const term = query.trim();
+    const next = term ? { q: term, type } : {};
+    const current = { q: params.get('q') ?? '', type: params.get('type') ?? '' };
+    if ((next.q ?? '') === current.q && (next.type ?? '') === current.type) return;
+    // replace, not push: refining a search should not bury the home page under
+    // a history entry per keystroke.
+    setParams(next, { replace: true });
+  }, [query, type, params, setParams]);
 
   const onPickRecent = useCallback((entry) => {
     setType(entry.type);

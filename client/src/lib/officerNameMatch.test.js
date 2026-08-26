@@ -1,4 +1,4 @@
-import { parseOfficerName, filingsNamingOfficer } from './officerNameMatch';
+import { parseOfficerName, filingsNamingOfficer, matchPscToOfficer } from './officerNameMatch';
 
 /* Ported from OfficerProfile.jsx. Deliberately conservative: a mandatory
  * surname match plus at least one significant forename. The UI says outright
@@ -83,5 +83,43 @@ describe('filingsNamingOfficer', () => {
     expect(filingsNamingOfficer([], name)).toEqual([]);
     expect(filingsNamingOfficer(null, name)).toEqual([]);
     expect(filingsNamingOfficer([filing('Edward Hargreaves')], '')).toEqual([]);
+  });
+});
+
+describe('matchPscToOfficer', () => {
+  const officers = [
+    { name: 'DYSON, James Sir', officer_role: 'director', appointed_on: '2013-03-14' },
+    { name: 'SMITH, Jane', officer_role: 'secretary' },
+  ];
+
+  it('matches a PSC written in natural order to an officer written surname-first', () => {
+    expect(matchPscToOfficer('Sir James Dyson', officers)?.name).toBe('DYSON, James Sir');
+  });
+
+  it('ignores honorifics, which appear in one source and not the other', () => {
+    expect(matchPscToOfficer('James Dyson', officers)?.name).toBe('DYSON, James Sir');
+  });
+
+  it('does not match on surname alone', () => {
+    expect(matchPscToOfficer('Deirdre Dyson', officers)).toBeNull();
+  });
+
+  it('does not match on forename alone', () => {
+    expect(matchPscToOfficer('James Hargreaves', officers)).toBeNull();
+  });
+
+  // Asserting a link the register does not record is worse than showing nothing.
+  it('refuses an ambiguous match when two officers share the name', () => {
+    const twins = [{ name: 'DYSON, James' }, { name: 'DYSON, James', officer_role: 'secretary' }];
+    expect(matchPscToOfficer('James Dyson', twins)).toBeNull();
+  });
+
+  it('returns null for a corporate PSC name', () => {
+    expect(matchPscToOfficer('Dyson Uk Holdings Limited', officers)).toBeNull();
+  });
+
+  it('returns null for empty input', () => {
+    expect(matchPscToOfficer('', officers)).toBeNull();
+    expect(matchPscToOfficer('James Dyson', [])).toBeNull();
   });
 });

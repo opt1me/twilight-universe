@@ -46,3 +46,52 @@ export const filingsNamingOfficer = (filings, officerName) => {
     return true;
   });
 };
+
+/* Matching a PSC to an officer of the same company.
+ *
+ * The register does NOT join these -- a PSC entry and an officer entry are
+ * separate records with no shared id -- so this is a name comparison and is
+ * deliberately strict: the surname must match and at least one significant
+ * forename must match. Anything less would assert a relationship the register
+ * does not record.
+ *
+ * The two sources also disagree on format: officers come back as
+ * "DYSON, James Sir" and PSCs as "Sir James Dyson", so both go through
+ * parseOfficerName, which handles either. Honorifics are dropped -- they appear
+ * in one source and not the other. */
+
+const HONORIFICS = new Set([
+  'mr',
+  'mrs',
+  'ms',
+  'miss',
+  'dr',
+  'sir',
+  'dame',
+  'lord',
+  'lady',
+  'prof',
+  'professor',
+  'rev',
+  'hon',
+]);
+
+const significantForenames = (parts) =>
+  parts.filter((p) => p.length > 1 && !HONORIFICS.has(p.replace(/\./g, '')));
+
+export const matchPscToOfficer = (pscName, officers = []) => {
+  const psc = parseOfficerName(pscName);
+  if (!psc.surname) return null;
+  const pscForenames = significantForenames(psc.forenames);
+
+  const hits = officers.filter((officer) => {
+    const candidate = parseOfficerName(officer?.name);
+    if (!candidate.surname || candidate.surname !== psc.surname) return false;
+    const theirs = significantForenames(candidate.forenames);
+    if (pscForenames.length === 0 || theirs.length === 0) return false;
+    return pscForenames.some((f) => theirs.includes(f));
+  });
+
+  // Two officers sharing a surname and forename is not a confident match.
+  return hits.length === 1 ? hits[0] : null;
+};

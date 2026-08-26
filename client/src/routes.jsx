@@ -2,6 +2,7 @@ import React from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { legacyDeepLinkTarget } from './lib/routing';
 import AppShell from './components/AppShell';
+import HomePage from './pages/HomePage';
 import SearchPage from './pages/SearchPage';
 import CompanyPage from './pages/CompanyPage';
 import OfficerPage from './pages/OfficerPage';
@@ -22,6 +23,7 @@ const LegacyDeepLink = ({ children }) => {
  * screens. Production passes nothing and gets the real ones. */
 export const AppRoutes = ({ pages }) => {
   const P = {
+    home: HomePage,
     search: SearchPage,
     company: CompanyPage,
     officer: OfficerPage,
@@ -33,14 +35,17 @@ export const AppRoutes = ({ pages }) => {
   return (
     <Routes>
       <Route element={<AppShell />}>
+        {/* The ?company= redirect is evaluated BEFORE home renders -- otherwise
+            the old deep link silently lands on the front page. */}
         <Route
           path="/"
           element={
             <LegacyDeepLink>
-              <P.search />
+              <P.home />
             </LegacyDeepLink>
           }
         />
+        <Route path="/search" element={<P.search />} />
         <Route path="/company/:number" element={<Navigate to="overview" replace />} />
         <Route path="/company/:number/:tab" element={<P.company />} />
         <Route path="/officer/:officerId" element={<P.officer />} />
