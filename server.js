@@ -37,6 +37,18 @@ const handleApiError = (res, error) => {
   }
 };
 
+// Paging shared by the list endpoints. 100 is the Companies House maximum, the
+// same cap the filing-history route applies.
+const listPaging = (query, fallback = 100) => ({
+  items_per_page: Math.min(parseInt(query.items_per_page) || fallback, 100),
+  start_index: parseInt(query.start_index) || 0,
+});
+
+// Search defaults to 20 rather than 100: the results table shows more than the
+// 10 this used to hardcode, and screening resolution needs several candidates
+// per line to judge an ambiguous match, but neither wants a full 100 every time.
+const searchPaging = (query) => listPaging(query, 20);
+
 // Search Companies
 app.get('/api/search', async (req, res) => {
   try {
@@ -45,7 +57,7 @@ app.get('/api/search', async (req, res) => {
       return res.status(400).json({ error: 'Query parameter "q" is required' });
     }
     const response = await api.get(`/search/companies`, {
-      params: { q, items_per_page: 10 },
+      params: { q, ...searchPaging(req.query) },
     });
     res.json(response.data);
   } catch (error) {
@@ -68,7 +80,12 @@ app.get('/api/company/:companyNumber', async (req, res) => {
 app.get('/api/company/:companyNumber/officers', async (req, res) => {
   try {
     const { companyNumber } = req.params;
-    const response = await api.get(`/company/${companyNumber}/officers`);
+    // Without paging the API returns its default 35, and a company with 74
+    // officers silently loses half of them -- which also skews the risk score's
+    // turnover factor.
+    const response = await api.get(`/company/${companyNumber}/officers`, {
+      params: listPaging(req.query),
+    });
     res.json(response.data);
   } catch (error) {
     handleApiError(res, error);
@@ -82,6 +99,12 @@ app.get('/api/company/:companyNumber/psc', async (req, res) => {
     const response = await api.get(`/company/${companyNumber}/persons-with-significant-control`);
     res.json(response.data);
   } catch (error) {
+    // Same convention as insolvency and charges: Companies House reports "no PSC
+    // on record" as a 404, which is common and is not an error. Return the empty
+    // envelope so the Ownership tab renders a clean empty state.
+    if (error.response && error.response.status === 404) {
+      return res.json({ items: [], active_count: 0, ceased_count: 0, total_results: 0 });
+    }
     handleApiError(res, error);
   }
 });
@@ -105,7 +128,9 @@ app.get('/api/company/:companyNumber/insolvency', async (req, res) => {
 app.get('/api/officer/:officerId/appointments', async (req, res) => {
   try {
     const { officerId } = req.params;
-    const response = await api.get(`/officers/${officerId}/appointments`);
+    const response = await api.get(`/officers/${officerId}/appointments`, {
+      params: listPaging(req.query),
+    });
     res.json(response.data);
   } catch (error) {
     handleApiError(res, error);
@@ -118,7 +143,7 @@ app.get('/api/search/officers', async (req, res) => {
     const { q } = req.query;
     if (!q) return res.status(400).json({ error: 'Query parameter "q" is required' });
     const response = await api.get(`/search/officers`, {
-      params: { q, items_per_page: 10 },
+      params: { q, ...searchPaging(req.query) },
     });
     res.json(response.data);
   } catch (error) {

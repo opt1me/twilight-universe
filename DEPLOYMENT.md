@@ -15,7 +15,7 @@ Render offers a free tier for Web Services which is perfect for demos.
 3.  **New Web Service**: Click "New +" and select "Web Service".
 4.  **Connect Repo**: Select your repository from the list.
 5.  **Configure**:
-    - **Name**: `compendium` (or whatever you like)
+    - **Name**: `ch-checker` — this is the existing live service; renaming it in Render changes the public URL and breaks any link already shared
     - **Region**: Closest to you (e.g., London, Frankfurt)
     - **Branch**: `main`
     - **Root Directory**: `.` (leave empty)

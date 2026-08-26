@@ -1,4 +1,10 @@
-import { formatFiling, formatFilingLine } from './formatFiling';
+import {
+  formatFiling,
+  formatFilingLine,
+  formatDuration,
+  latenessChip,
+  eventDeltaChip,
+} from './formatFiling';
 
 const filing = (description, description_values = {}) => ({ description, description_values });
 
@@ -152,5 +158,119 @@ describe('formatFilingLine', () => {
   it('returns Document rather than throwing on malformed input', () => {
     expect(formatFilingLine({ description: 123 })).toBe('Document');
     expect(formatFilingLine(null)).toBe('Document');
+  });
+});
+
+describe('legacy filings', () => {
+  // Live data: a pre-2013 mortgage filing comes back as
+  //   description: 'legacy'
+  //   description_values: { description: 'Declaration of satisfaction ... /charge no 7' }
+  // The readable text is in description_values, not description. Reading
+  // filing.description produced the literal string 'legacy' as the subtitle.
+  const legacy = {
+    description: 'legacy',
+    description_values: {
+      description:
+        'Declaration of satisfaction in full or in part of a mortgage or charge /full /charge no 7',
+    },
+  };
+
+  it('uses the description_values text as the subtitle', () => {
+    expect(formatFiling(legacy).subtitle).toBe(
+      'Declaration of satisfaction in full or in part of a mortgage or charge /full /charge no 7'
+    );
+  });
+
+  it('does not render the literal word legacy as the subtitle', () => {
+    expect(formatFiling(legacy).subtitle).not.toBe('legacy');
+  });
+
+  it('falls back cleanly when a legacy filing carries no description_values', () => {
+    const bare = { description: 'legacy', description_values: {} };
+    expect(formatFiling(bare).title).toBe('Legacy Document');
+    expect(formatFiling(bare).subtitle).toBe('');
+  });
+});
+
+describe('formatDuration', () => {
+  it.each([
+    [1, '1d'],
+    [5, '5d'],
+    [45, '45d'],
+    [364, '364d'],
+    [365, '1y'],
+    [400, '1y 1m'],
+    [1280, '3y 6m'],
+  ])('renders %i days as %s', (days, expected) => {
+    expect(formatDuration(days)).toBe(expected);
+  });
+});
+
+describe('latenessChip', () => {
+  const accounts = (madeUpDate, filedOn) => ({
+    category: 'accounts',
+    date: filedOn,
+    description: 'accounts-with-accounts-type-small',
+    description_values: { made_up_date: madeUpDate },
+  });
+  const ltd = { type: 'ltd', date_of_creation: '2005-01-01' };
+
+  it('phrases lateness as a delta, never as "filed late"', () => {
+    const chip = latenessChip(accounts('2024-03-31', '2025-01-05'), ltd);
+    expect(chip.label).toBe('+5d vs deadline');
+    expect(chip.label).not.toMatch(/late/i);
+  });
+
+  it('returns null for a filing delivered on time', () => {
+    expect(latenessChip(accounts('2024-03-31', '2024-12-20'), ltd)).toBeNull();
+  });
+
+  it('returns null for a non-accounts filing', () => {
+    expect(latenessChip({ category: 'officers', date: '2024-01-01' }, ltd)).toBeNull();
+  });
+
+  it('returns null when there is no made_up_date to measure against', () => {
+    expect(latenessChip({ category: 'accounts', date: '2024-01-01' }, ltd)).toBeNull();
+  });
+
+  it('respects the first-accounts exception', () => {
+    const young = { type: 'ltd', date_of_creation: '2013-04-04' };
+    expect(latenessChip(accounts('2013-06-30', '2014-09-01'), young)).toBeNull();
+  });
+});
+
+describe('eventDeltaChip', () => {
+  it('measures a termination filing against its event date', () => {
+    const chip = eventDeltaChip({
+      category: 'officers',
+      date: '2024-01-15',
+      description: 'termination-director-company-with-name',
+      description_values: { termination_date: '2020-07-15' },
+    });
+    expect(chip.label).toBe('+3y 6m vs event date');
+  });
+
+  it('reads resignation_date as well as termination_date', () => {
+    const chip = eventDeltaChip({
+      category: 'officers',
+      date: '2024-01-15',
+      description: 'resignation-director',
+      description_values: { resignation_date: '2023-12-15' },
+    });
+    expect(chip.label).toBe('+31d vs event date');
+  });
+
+  it('returns null when the filing followed the event promptly', () => {
+    const chip = eventDeltaChip({
+      category: 'officers',
+      date: '2024-01-15',
+      description: 'termination-director',
+      description_values: { termination_date: '2024-01-10' },
+    });
+    expect(chip).toBeNull();
+  });
+
+  it('returns null when there is no event date', () => {
+    expect(eventDeltaChip({ category: 'officers', date: '2024-01-15' })).toBeNull();
   });
 });

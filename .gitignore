@@ -25,3 +25,18 @@ Thumbs.db
 
 # Claude Code (personal, not shared)
 CLAUDE.local.md
+
+# Playwright MCP scratch output
+.playwright-mcp/
+
+# Exports and screenshots produced while testing. These land in the repo root
+# and are working output, not source -- the app generates them on demand.
+/*.xlsx
+/*.pdf
+/*.zip
+/*.png
+
+# Editor / tooling
+.vscode/
+.idea/
+*.swp
