@@ -5,6 +5,7 @@ import {
   classifyLine,
   markDuplicates,
   SIMILARITY_THRESHOLD,
+  SIMILARITY_FLOOR,
 } from './screeningResolve';
 
 const co = (title, company_number, over = {}) => ({
@@ -115,6 +116,21 @@ describe('classifyLine', () => {
     expect(result.alternates[0].company_number).toBe('08472913');
   });
 
+  // A typo is the likeliest reason a line fails, and offering the near match is
+  // the entire point of the ambiguous state. Companies House search is fuzzy
+  // enough to return the real company for "Dyson Limted", so giving up on it
+  // throws away a good candidate.
+  it('offers a near match for a misspelled suffix rather than giving up', () => {
+    const result = classifyLine('DYSON LIMTED', [co('DYSON LIMITED', '02627406')]);
+    expect(result.state).toBe('ambiguous');
+    expect(result.alternates[0].company_number).toBe('02627406');
+  });
+
+  it('still rejects a candidate below the floor', () => {
+    const result = classifyLine('ZZZZ QUANTUM WIDGETS', [co('ACME TRADING LIMITED', '08472913')]);
+    expect(result.state).toBe('not-found');
+  });
+
   it('is not-found when nothing is close enough', () => {
     const result = classifyLine('ZZZZ QUANTUM WIDGETS', [co('ACME TRADING LIMITED', '08472913')]);
     expect(result.state).toBe('not-found');
@@ -157,7 +173,11 @@ describe('classifyLine', () => {
 
   it('states the threshold it actually used, not the spec placeholder', () => {
     const r = classifyLine('ZZZZ QUANTUM WIDGETS', [co('ACME TRADING LIMITED', '08472913')]);
-    expect(r.reason).toContain(String(SIMILARITY_THRESHOLD));
+    expect(r.reason).toContain(String(SIMILARITY_FLOOR));
+  });
+
+  it('keeps the floor below the confident threshold', () => {
+    expect(SIMILARITY_FLOOR).toBeLessThan(SIMILARITY_THRESHOLD);
   });
 });
 

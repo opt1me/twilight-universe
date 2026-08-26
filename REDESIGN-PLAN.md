@@ -87,7 +87,7 @@ outcome into the status table below. Do not push through a failure.**
 | P6  | Officer profile                                                                            | **done** `c184ddb`                |
 | P7  | Search page + `ResultRow`; retire `CompanyCard` / `DirectorCard`                           | **done** `58a0c21`                |
 | P8  | Ownership tab (PSC)                                                                        | **done** `249496a`                |
-| P9  | Screening: build list, then results                                                        | **NOT BUILT** — placeholder page  |
+| P9  | Screening: build list, then results                                                        | **done** |
 | P10 | Network tab                                                                                | **NOT BUILT** — placeholder panel |
 | P11 | Responsive pass at 390px + full `/verify`                                                  | **done** for everything built     |
 

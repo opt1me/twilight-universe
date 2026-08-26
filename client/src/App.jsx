@@ -4,6 +4,7 @@ import AppRoutes from './routes';
 import LoginGate from './components/LoginGate';
 import { isAuthenticated } from './lib/auth';
 import { CompanyDataProvider } from './context/CompanyDataProvider';
+import { ScreeningProvider } from './context/ScreeningProvider';
 
 /* Router plus the access-code gate, and nothing else.
  *
@@ -20,9 +21,11 @@ const App = () => {
 
   return (
     <CompanyDataProvider>
-      <BrowserRouter>
-        <AppRoutes />
-      </BrowserRouter>
+      <ScreeningProvider>
+        <BrowserRouter>
+          <AppRoutes />
+        </BrowserRouter>
+      </ScreeningProvider>
     </CompanyDataProvider>
   );
 };

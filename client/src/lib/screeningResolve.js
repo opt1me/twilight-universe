@@ -12,10 +12,18 @@
  * States: matched | duplicate | ambiguous | not-found
  */
 
-/* Similarity below which we stop offering a candidate at all. The spec's
- * "edit distance 3" copy was explicitly illustrative -- this is the number
- * actually used, and the reason line quotes it. */
+/* Two numbers, not one. The spec's "edit distance 3" copy was explicitly
+ * illustrative; these are what is actually used, and the reason lines quote
+ * them.
+ *
+ * THRESHOLD is "close enough to be confident about". FLOOR is "close enough to
+ * be worth showing you". A typo is the likeliest reason a line fails, and
+ * Companies House search is fuzzy enough to return the real company for
+ * "Dyson Limted" -- discarding that candidate because normalisation turns
+ * LIMITED into LTD but leaves LIMTED alone would throw away a good answer.
+ * Below the floor nothing is offered, because a guess is worse than a gap. */
 export const SIMILARITY_THRESHOLD = 0.82;
+export const SIMILARITY_FLOOR = 0.6;
 
 export const splitInput = (raw) =>
   String(raw ?? '')
@@ -115,7 +123,7 @@ export const classifyLine = (input, candidates = []) => {
       state: 'not-found',
       matched: null,
       alternates: [],
-      reason: `No search results — nothing above ${SIMILARITY_THRESHOLD} similarity`,
+      reason: `No search results — nothing above ${SIMILARITY_FLOOR} similarity`,
     };
   }
 
@@ -143,13 +151,16 @@ export const classifyLine = (input, candidates = []) => {
     };
   }
 
-  const close = scored.filter((s) => s.score >= SIMILARITY_THRESHOLD);
+  const close = scored.filter((s) => s.score >= SIMILARITY_FLOOR);
   if (close.length > 0) {
+    const confident = close[0].score >= SIMILARITY_THRESHOLD;
     return {
       state: 'ambiguous',
       matched: null,
       alternates: close.map((s) => s.candidate),
-      reason: 'No exact match — closest are shown below',
+      reason: confident
+        ? 'No exact match — closest are shown below'
+        : 'No close match — possible spelling difference, shown below',
     };
   }
 
@@ -157,7 +168,7 @@ export const classifyLine = (input, candidates = []) => {
     state: 'not-found',
     matched: null,
     alternates: [],
-    reason: `Nothing above ${SIMILARITY_THRESHOLD} similarity — check the spelling`,
+    reason: `Nothing above ${SIMILARITY_FLOOR} similarity — check the spelling`,
   };
 };
 

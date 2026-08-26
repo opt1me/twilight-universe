@@ -191,7 +191,7 @@ export const buildScreeningWorkbook = async (models) => {
   return workbook;
 };
 
-export const exportScreeningXlsx = async (models, { runLabel } = {}) => {
+export const exportScreeningXlsx = async (models) => {
   const workbook = await buildScreeningWorkbook(models);
-  await save(workbook, `screening-${runLabel ?? models.length}-compendium.xlsx`);
+  await save(workbook, `screening-${models.length}-companies-compendium.xlsx`);
 };

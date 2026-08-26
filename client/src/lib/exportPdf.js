@@ -308,5 +308,6 @@ export const buildScreeningPdf = async (models, { runLabel } = {}) => {
 
 export const exportScreeningPdf = async (models, { runLabel } = {}) => {
   const doc = await buildScreeningPdf(models, { runLabel });
-  doc.save(`screening-${runLabel ?? models.length}-compendium.pdf`);
+  // Filename is derived, not the display label -- the label contains spaces.
+  doc.save(`screening-${models.length}-companies-compendium.pdf`);
 };
